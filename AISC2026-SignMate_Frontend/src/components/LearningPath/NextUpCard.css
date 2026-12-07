@@ -1,0 +1,74 @@
+/* =========================================================
+   NEXT UP CARD
+   ========================================================= */
+
+.lp-next {
+  border-radius: 18px;
+  padding: var(--space-5);
+  color: var(--color-white);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  background: var(--color-teal-900);
+}
+
+.lp-next__content {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.lp-next__eyebrow {
+  font-size: var(--font-size-caption);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--color-teal-100);
+}
+
+.lp-next__title {
+  font-family: var(--font-family-main);
+  font-size: var(--font-size-h3);
+  font-weight: 700;
+  margin: 0;
+  line-height: 1.25;
+}
+
+.lp-next__meta {
+  font-family: var(--font-family-body);
+  font-size: var(--font-size-caption);
+  color: var(--color-teal-50);
+  margin: 0;
+  line-height: 1.4;
+}
+
+.lp-next__play {
+  width: 52px;
+  height: 52px;
+  flex-shrink: 0;
+  border: none;
+  border-radius: 50%;
+  background: var(--color-coral-700);
+  color: var(--color-white);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: transform var(--duration-fast) var(--ease-standard);
+  box-shadow: var(--shadow-md);
+}
+
+.lp-next__play:hover {
+  background: var(--color-coral-700);
+  transform: scale(1.06);
+}
+
+/* =========================================================
+   RESPONSIVE
+   ========================================================= */
+
+@media (max-width: 1024px) {
+  .lp-next {
+    padding: var(--space-4);
+  }
+}

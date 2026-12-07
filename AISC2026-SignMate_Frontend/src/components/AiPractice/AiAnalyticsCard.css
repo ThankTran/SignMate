@@ -1,0 +1,188 @@
+/* =========================================================
+   AI ANALYTICS CARD
+   ========================================================= */
+
+.ai-analytics {
+  background: var(--color-white);
+  border-radius: 18px;
+  padding: var(--space-5);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.05);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+/* ===== HEADER ===== */
+.ai-analytics__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.ai-analytics__title {
+  font-family: var(--font-family-main);
+  font-size: var(--font-size-h3);
+  font-weight: var(--font-weight-bold);
+  color: var(--color-neutral-900);
+}
+
+.ai-analytics__live {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: var(--space-1) var(--space-2);
+  border-radius: 999px;
+  font-family: var(--font-family-mono);
+  font-size: var(--font-size-caption);
+  font-weight: var(--font-weight-bold);
+  letter-spacing: 0.5px;
+  background: var(--color-purple-50);
+  color: var(--color-purple-900);
+}
+
+.ai-analytics__live-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  animation: none;
+  background: var(--color-purple-700);
+}
+
+/* ===== ACCURACY GAUGE ===== */
+.ai-analytics__gauge {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-2) 0;
+}
+
+.ai-analytics__gauge-ring {
+  position: relative;
+  width: 130px;
+  height: 130px;
+}
+
+.ai-analytics__gauge-svg {
+  width: 100%;
+  height: 100%;
+  transform: rotate(-90deg);
+}
+
+.ai-analytics__gauge-bg {
+  fill: none;
+  stroke: var(--color-purple-50);
+  stroke-width: 10;
+}
+
+.ai-analytics__gauge-fill {
+  fill: none;
+  stroke-width: 10;
+  stroke-linecap: round;
+  transition: stroke-dashoffset calc(var(--duration-slow) * 3) var(--ease-standard);
+  stroke: var(--color-purple-500);
+}
+
+.ai-analytics__gauge-value {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.ai-analytics__gauge-num {
+  font-family: var(--font-family-mono);
+  font-size: var(--font-size-number-lg);
+  font-weight: var(--font-weight-bold);
+  color: var(--color-neutral-900);
+  line-height: 1;
+}
+
+.ai-analytics__gauge-label {
+  font-family: var(--font-family-body);
+  font-size: var(--font-size-caption);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-neutral-700);
+  margin-top: var(--space-1);
+}
+
+/* ===== METRICS GRID ===== */
+.ai-analytics__metrics {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-2);
+}
+
+.ai-analytics__metric {
+  padding: var(--space-3) var(--space-3);
+  border-radius: 12px;
+  background: var(--color-neutral-50);
+  border: 1px solid var(--color-neutral-100);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.ai-analytics__metric-val {
+  font-family: var(--font-family-mono);
+  font-size: var(--text-lg);
+  font-weight: var(--font-weight-bold);
+  color: var(--color-neutral-900);
+  line-height: 1.2;
+}
+
+.ai-analytics__metric-label {
+  font-family: var(--font-family-body);
+  font-size: var(--font-size-caption);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-neutral-700);
+}
+
+/* ===== RESPONSIVE ===== */
+@media (max-width: 768px) {
+  .ai-analytics {
+    padding: var(--space-4);
+  }
+
+  .ai-analytics__gauge-ring {
+    width: 110px;
+    height: 110px;
+  }
+
+  .ai-analytics__gauge-num {
+    font-size: var(--font-size-h2);
+  }
+}
+.ai-analytics__processing {
+  min-height: 290px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 16px;
+  text-align: center;
+}
+.ai-analytics__processing p {
+  margin: 0;
+  line-height: 1.6;
+  color: var(--color-neutral-700);
+}
+.ai-analytics__loader {
+  width: 36px;
+  height: 36px;
+  border: 3px solid var(--color-neutral-200);
+  border-top-color: var(--color-purple-600, #6542a6);
+  border-radius: 50%;
+  animation: practice-processing 1s linear infinite;
+}
+@keyframes practice-processing {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ai-analytics__loader {
+    animation: none;
+  }
+}

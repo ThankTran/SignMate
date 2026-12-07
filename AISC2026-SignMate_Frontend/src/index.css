@@ -1,0 +1,638 @@
+/* --------------------------------------------------------------------------
+   1. GOOGLE FONTS
+   -------------------------------------------------------------------------- */
+@import url("https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Baloo+2:wght@400;500;600;700;800&family=Be+Vietnam+Pro:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap");
+
+@import "tailwindcss";
+
+/* --------------------------------------------------------------------------
+   2. CSS VARIABLES (ROOT)
+   -------------------------------------------------------------------------- */
+:root {
+  /* ---------- Teal (Chủ đạo / Primary) ---------- */
+  --color-teal-50: #e1f5ee;
+  --color-teal-100: #9fe1cb;
+  --color-teal-200: #5dcaa5;
+  --color-teal-500: #1d9e75; /* Primary */
+  --color-teal-600: #168663;
+  --color-teal-700: #0f6e56;
+  /* Intermediate shade between the documented 700 and 900 stops. */
+  --color-teal-800: #0c5f4c;
+  --color-teal-900: #085041;
+
+  /* ---------- Coral ---------- */
+  --color-coral-50: #fadece;
+  --color-coral-100: #f5c4b3;
+  --color-coral-200: #f0997b;
+  --color-coral-500: #d85a30;
+  --color-coral-700: #993c1d;
+  --color-coral-900: #712b13;
+
+  /* ---------- Purple ---------- */
+  --color-purple-50: #eeedfe;
+  --color-purple-100: #cecbf6;
+  --color-purple-200: #afa9ec;
+  --color-purple-500: #7f77dd;
+  --color-purple-700: #534ab7;
+  --color-purple-900: #3c3489;
+
+  /* ---------- Green ---------- */
+  --color-green-50: #eaf3de;
+  --color-green-100: #c0dd97;
+  --color-green-200: #97c459;
+  --color-green-500: #639922;
+  --color-green-700: #3b6d11;
+  --color-green-900: #27500a;
+
+  /* ---------- Neutrals (Grays) ---------- */
+  --color-neutral-50: #fcf9f3; /* Surface */
+  --color-neutral-100: #f1efe8;
+  --color-neutral-200: #d3d1c7;
+  --color-neutral-300: #b4b2a9;
+  --color-neutral-400: #9e9c93;
+  --color-neutral-500: #888780;
+  --color-neutral-600: #73716b;
+  --color-neutral-0: #ffffff;
+  --color-white: #ffffff;
+  --color-neutral-700: #5f5e5a; /* Dark neutral (hex chính) */
+  --color-neutral-900: #444441;
+
+  /* ---------- Màu chính (Hex chính - theo bảng màu tổng) ---------- */
+  --color-primary-teal: var(--color-teal-500);
+  --color-primary-coral: var(--color-coral-500);
+  --color-primary-purple: var(--color-purple-500);
+  --color-primary-dark-neutral: var(--color-neutral-700);
+
+  /* ---------- Font Families ---------- */
+  --font-family-main: "Plus Jakarta Sans", system-ui, sans-serif; /* Thương hiệu & Điều hướng */
+  --font-family-display: "Baloo 2", cursive; /* Tiêu đề thân thiện */
+  --font-family-body: "Be Vietnam Pro", sans-serif; /* Nội dung văn bản (đọc lâu) */
+  --font-family-mono: "JetBrains Mono", monospace; /* Số liệu & Dữ liệu kỹ thuật */
+
+  /* ---------- Font Weights ---------- */
+  --font-weight-regular: 400;
+  --font-weight-medium: 500;
+  --font-weight-semibold: 600;
+  --font-weight-bold: 700;
+  --font-weight-extrabold: 800;
+
+  /* ---------- Type Scale (tổng quát) ---------- */
+  --text-xs: var(--font-size-caption); /* 12px */
+  --text-sm: 0.875rem; /* 14px */
+  --text-base: 1rem; /* 16px */
+  --text-lg: 1.125rem; /* 18px */
+  --text-xl: 1.25rem; /* 20px */
+  --text-2xl: 1.5rem; /* 24px */
+  --text-3xl: 1.875rem; /* 30px */
+  --text-4xl: 2.25rem; /* 36px */
+  --text-5xl: 3rem; /* 48px */
+
+  /* ---------- Thang chữ theo vai trò cụ thể (Desktop) ---------- */
+  --font-size-display: 40px;
+  --font-size-h1: 32px;
+  --font-size-h2: 24px;
+  --font-size-h3: 18px;
+  --font-size-body: 16px;
+  --font-size-caption: 13px;
+  --font-size-number-lg: 28px;
+  --font-size-number-sm: 14px;
+
+  /* ---------- Thang chữ theo vai trò cụ thể (Mobile) ---------- */
+  --font-size-display-mobile: 28px;
+  --font-size-h1-mobile: 24px;
+  --font-size-h2-mobile: 20px;
+  --font-size-h3-mobile: 16px;
+  --font-size-body-mobile: 15px;
+  --font-size-caption-mobile: 12px;
+  --font-size-number-lg-mobile: 22px;
+  --font-size-number-sm-mobile: 13px;
+
+  /* Shared geometry: 4 / 8 grid, then larger layout intervals. */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+  --space-8: 64px;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 24px;
+  --radius-full: 9999px;
+  /* Edge definition first, soft elevation second. */
+  --shadow-sm:
+    0 0 0 1px color-mix(in srgb, var(--color-neutral-900) 8%, transparent),
+    0 2px 6px color-mix(in srgb, var(--color-neutral-900) 6%, transparent);
+  --shadow-md:
+    0 0 0 1px color-mix(in srgb, var(--color-neutral-900) 8%, transparent),
+    0 6px 18px color-mix(in srgb, var(--color-neutral-900) 10%, transparent);
+  --shadow-lg:
+    0 0 0 1px color-mix(in srgb, var(--color-neutral-900) 10%, transparent),
+    0 12px 32px color-mix(in srgb, var(--color-neutral-900) 14%, transparent);
+  --duration-fast: 120ms;
+  --duration-base: 200ms;
+  --duration-slow: 320ms;
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+  --color-success: var(--color-green-500);
+  --color-danger: var(--color-coral-500);
+  --color-warning: var(--color-coral-700);
+
+  --sidebar-width: 210px;
+  --sidebar-collapsed-width: 72px;
+  --focus-ring-color: var(--color-teal-500);
+}
+
+/* --------------------------------------------------------------------------
+   3. RESET CƠ BẢN
+   -------------------------------------------------------------------------- */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  height: 100%;
+  overflow: hidden;
+  scroll-behavior: auto;
+}
+
+body {
+  font-family: var(--font-family-body);
+  font-size: var(--font-size-body);
+  font-weight: var(--font-weight-regular);
+  color: var(--color-neutral-900);
+  background-color: var(--color-neutral-50);
+  line-height: 1.5;
+  height: 100%;
+  overflow: hidden;
+}
+
+/* ===== App Shell Full-Screen Fixed (chỉ 1 scrollbar duy nhất) ===== */
+
+#root {
+  height: 100%;
+}
+
+/* --------------------------------------------------------------------------
+   4. TYPOGRAPHY - CLASS DÙNG CHUNG
+   -------------------------------------------------------------------------- */
+
+/* Display: Tiêu đề trang chủ, màn hình chào mừng */
+.text-display {
+  font-family: var(--font-family-main);
+  font-size: var(--font-size-display);
+  font-weight: var(--font-weight-bold);
+}
+
+/* H1: Tên chương học, tiêu đề màn hình chính */
+.text-h1 {
+  font-family: var(--font-family-main);
+  font-size: var(--font-size-h1);
+  font-weight: var(--font-weight-bold);
+}
+
+/* H2: Tên bài học, tiêu đề section */
+.text-h2 {
+  font-family: var(--font-family-main);
+  font-size: var(--font-size-h2);
+  font-weight: var(--font-weight-semibold);
+}
+
+/* H3: Tiêu đề phụ, tên card */
+.text-h3 {
+  font-family: var(--font-family-main);
+  font-size: var(--font-size-h3);
+  font-weight: var(--font-weight-semibold);
+}
+
+/* Body: Nội dung chính, mô tả */
+.text-body {
+  font-family: var(--font-family-body);
+  font-size: var(--font-size-body);
+  font-weight: var(--font-weight-regular);
+}
+
+/* Caption: Chú thích, nhãn phụ */
+.text-caption {
+  font-family: var(--font-family-body);
+  font-size: var(--font-size-caption);
+  font-weight: var(--font-weight-regular);
+}
+
+/* Số liệu lớn: % khớp AI, tổng XP */
+.text-number-lg {
+  font-size: var(--font-size-number-lg);
+  font-weight: var(--font-weight-bold);
+
+  font-family: var(--font-family-mono);
+}
+
+/* Số liệu nhỏ: Streak, thời gian cuộc gọi */
+.text-number-sm {
+  font-size: var(--font-size-number-sm);
+  font-weight: var(--font-weight-medium);
+
+  font-family: var(--font-family-mono);
+}
+
+/* --------------------------------------------------------------------------
+   5. RESPONSIVE (MOBILE) - Áp dụng size mobile theo tài liệu
+   -------------------------------------------------------------------------- */
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  line-height: 1.25;
+  font-family: var(--font-family-main);
+}
+h1.text-h1 {
+  font-size: var(--font-size-h1);
+}
+h2.text-h2 {
+  font-size: var(--font-size-h2);
+}
+:is(h3, h4, h5, h6).text-h3 {
+  font-size: var(--font-size-h3);
+  font-family: var(--font-family-main);
+}
+:is(.welcome, .welcome-page, .auth-layout) .text-display {
+  font-family: var(--font-family-display);
+  font-size: var(--font-size-display);
+}
+button,
+input,
+select,
+textarea {
+  font-family: inherit;
+}
+.loading-screen,
+.not-found {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-5);
+  padding: var(--space-5);
+  text-align: center;
+}
+.not-found nav {
+  display: flex;
+  gap: var(--space-5);
+}
+.not-found a {
+  color: var(--color-teal-700);
+}
+.loading-spinner {
+  width: 32px;
+  height: 32px;
+  border: 3px solid var(--color-teal-50);
+  border-top-color: var(--color-teal-700);
+  border-radius: 50%;
+  animation: loading-spin calc(var(--duration-slow) * 3) var(--ease-standard) infinite;
+}
+@keyframes loading-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.lucide-flame {
+  color: var(--color-coral-700);
+}
+/* Shared accessibility rules; breakpoints: 640 / 768 / 1024 / 1280. */
+:is(
+  a[href],
+  button,
+  input,
+  select,
+  textarea,
+  [role="button"],
+  [role="radio"],
+  [role="tab"],
+  summary,
+  [tabindex]
+):focus-visible {
+  outline: 2px solid var(--color-teal-500);
+  outline-offset: 2px;
+}
+:where(button, select, textarea, [role="button"], [role="tab"], summary) {
+  min-width: 24px;
+  min-height: 24px;
+}
+.touch-target {
+  position: relative;
+}
+.touch-target::after {
+  content: "";
+  position: absolute;
+  min-width: 24px;
+  min-height: 24px;
+  width: 100%;
+  height: 100%;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+}
+.main-layout > .skip-link {
+  position: fixed;
+  top: 8px;
+  left: 16px;
+  z-index: 4000;
+  padding: var(--space-3) var(--space-4);
+  background: white;
+  color: var(--color-teal-900);
+  transform: translateY(-150%);
+}
+.skip-link:focus {
+  transform: none;
+}
+.ui-data-state {
+  padding: var(--space-5);
+  display: grid;
+  justify-items: start;
+  gap: var(--space-3);
+}
+.ui-data-state h2,
+.ui-data-state p {
+  margin: 0;
+}
+.ui-data-state button,
+.ui-data-state a {
+  padding: var(--space-2) var(--space-4);
+  border: 1px solid var(--color-neutral-300);
+  border-radius: 10px;
+  background: white;
+}
+.ui-data-state svg {
+  color: var(--color-teal-700);
+}
+.info-page {
+  max-width: 1050px;
+  margin: auto;
+  padding: var(--space-5);
+}
+.info-page main {
+  display: grid;
+  gap: var(--space-5);
+  padding: var(--space-5) 0;
+}
+.info-page nav {
+  display: flex;
+  gap: var(--space-4);
+  flex-wrap: wrap;
+}
+.info-page p {
+  line-height: 1.6;
+}
+/* Responsive containment for intrinsically wide flex/grid content. */
+@media (max-width: 768px) {
+  .text-display {
+    font-size: var(--font-size-display-mobile);
+  }
+  .text-h2 {
+    font-size: var(--font-size-h2);
+  }
+  .text-body {
+    font-size: var(--font-size-body-mobile);
+  }
+  .text-caption {
+    font-size: var(--font-size-caption-mobile);
+  }
+  .text-number-lg {
+    font-size: var(--font-size-number-lg-mobile);
+  }
+  .text-number-sm {
+    font-size: var(--font-size-number-sm-mobile);
+  }
+  :root {
+    --font-size-display: 28px;
+    --font-size-h1: 24px;
+    --font-size-h2: 20px;
+    --font-size-h3: 16px;
+    --font-size-body: 15px;
+    --font-size-caption: 12px;
+    --font-size-number-lg: 22px;
+    --font-size-number-sm: 13px;
+  }
+  :is(button, a):has(> svg:only-child):not(
+      .quiz__dot,
+      .month-calendar-event__action,
+      [role="radio"]
+    ),
+  .icon-button,
+  .header-icon-btn {
+    min-width: 44px;
+    min-height: 44px;
+  }
+  .touch-target::after {
+    min-width: 44px;
+    min-height: 44px;
+  }
+  .app-footer {
+    gap: var(--space-3);
+    flex-wrap: wrap;
+  }
+  .app-footer a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+  .info-page {
+    padding: var(--space-4);
+  }
+  .db-welcome {
+    padding: var(--space-4);
+  }
+  .db-welcome__stats {
+    width: 100%;
+    flex-wrap: wrap;
+    gap: var(--space-4);
+  }
+  .db-stat {
+    min-width: 0;
+    flex: 1 1 70px;
+  }
+  .db-board__tabs {
+    flex-wrap: wrap;
+  }
+  .lp-banner {
+    padding: var(--space-4);
+  }
+  .lp-banner__content {
+    min-width: 0;
+    flex-wrap: wrap;
+  }
+  .lp-banner__right {
+    display: none;
+  }
+  .lp-chapter__count {
+    white-space: normal;
+    flex-shrink: 1;
+  }
+  .lp-progress__donut-wrap {
+    max-width: 100%;
+  }
+  .friends-recent-calls {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .month-calendar__controls {
+    flex-wrap: wrap;
+  }
+  .month-calendar-event__actions {
+    flex-wrap: wrap;
+  }
+  .month-calendar-event {
+    min-width: 0;
+    flex-wrap: wrap;
+  }
+  .vc-setup-grid,
+  .vc-topic-layout,
+  .vc-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .vc-panel {
+    min-width: 0;
+  }
+  .vc-demo {
+    white-space: normal;
+    max-width: 100%;
+  }
+  .vc-topics {
+    flex-wrap: wrap;
+  }
+  .vc-topic-panel {
+    width: 100%;
+  }
+  .ai-practice {
+    display: flex;
+    flex-direction: column;
+  }
+  .ai-practice__left,
+  .ai-practice__right {
+    width: 100%;
+    min-width: 0;
+  }
+  .ai-practice__topnav {
+    flex-wrap: wrap;
+  }
+  .ai-practice__topnav-right {
+    min-width: 0;
+    width: 100%;
+  }
+  .cam-viewport__sign-info {
+    max-width: calc(100% - 24px);
+    flex-wrap: wrap;
+  }
+  .lesson-footer {
+    flex-wrap: wrap;
+    gap: var(--space-3);
+  }
+  .lesson-footer__left,
+  .lesson-footer__right {
+    min-width: 0;
+    max-width: 100%;
+    flex-wrap: wrap;
+  }
+  .lesson-footer__sep {
+    display: none;
+  }
+  .quiz__header,
+  .quiz__header-left,
+  .quiz__header-right,
+  .quiz__banner-badges {
+    flex-wrap: wrap;
+    min-width: 0;
+  }
+  .quiz__header-title {
+    white-space: normal;
+  }
+  .quiz__grid,
+  .quiz__body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .quiz-media {
+    min-width: 0;
+  }
+  .qr-hero__badge {
+    white-space: normal;
+  }
+  .qr-hero__reward {
+    flex-wrap: wrap;
+  }
+  .qr-review__head,
+  .qr-review__tabs {
+    flex-wrap: wrap;
+  }
+  .qr-review__row {
+    grid-template-columns: 32px minmax(0, 1fr);
+  }
+  .qr-review__question {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  .qr-review__status {
+    grid-column: 2;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .loading-spinner {
+    animation: none;
+  }
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Visible labels, selected states and mobile target geometry. */
+.ui-input-label {
+  display: block;
+  font-size: var(--text-sm);
+  font-weight: 500;
+  margin-block: var(--space-3) var(--space-2);
+}
+.friends-search > label {
+  font-size: var(--text-sm);
+  font-weight: 500;
+  white-space: nowrap;
+}
+:is(.friends-search, .vc-custom, .schedule-form, .vc-chat form):focus-within {
+  outline: 2px solid var(--color-teal-500);
+  outline-offset: 2px;
+}
+:is(
+  [role="tab"][aria-selected="true"],
+  .lb-tabs [aria-pressed="true"],
+  .db-board__tabs [aria-pressed="true"]
+) {
+  text-decoration: underline;
+  text-underline-offset: 5px;
+  text-decoration-thickness: 2px;
+}
+@media (max-width: 768px) {
+  :is(button, a[href], [role="button"], [role="tab"], [role="radio"], summary) {
+    min-width: 44px;
+    min-height: 44px;
+  }
+  .friends-search {
+    flex-wrap: wrap;
+  }
+  .friends-search > label {
+    flex-basis: 100%;
+  }
+  .friends-search__input {
+    min-width: 0;
+  }
+}

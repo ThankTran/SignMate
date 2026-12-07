@@ -1,0 +1,153 @@
+.pf {
+  max-width: 1050px;
+  margin: auto;
+  padding: var(--space-5);
+  display: grid;
+  gap: var(--space-5);
+  color: var(--color-neutral-900);
+}
+.pf header p,
+.pf-card > p {
+  color: var(--color-neutral-700);
+}
+.pf-card {
+  padding: var(--space-5);
+  background: var(--color-white);
+  border: 1px solid var(--color-neutral-200);
+  border-radius: 20px;
+  display: grid;
+  gap: var(--space-4);
+}
+.pf-identity {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+}
+.pf-identity > div {
+  min-width: 0;
+  flex: 1;
+}
+.pf-account-id {
+  margin-block: var(--space-3);
+}
+.pf-account-id > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-top: var(--space-2);
+}
+.pf-account-id input {
+  flex: 1 1 290px;
+  width: 100%;
+}
+.pf-account-id p {
+  color: var(--color-neutral-700);
+  font-size: 0.875rem;
+}
+.pf-field {
+  display: grid;
+  grid-template-columns: minmax(150px, 1fr) minmax(0, 3fr);
+  gap: var(--space-5);
+  align-items: center;
+  border-top: 1px solid var(--color-neutral-200);
+  padding-top: var(--space-4);
+}
+.pf-field > div {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+}
+.pf-field p {
+  margin: 0;
+  flex: 1;
+  overflow-wrap: anywhere;
+}
+.pf input {
+  padding: var(--space-2);
+  border: 1px solid var(--color-neutral-300);
+  border-radius: 8px;
+  min-width: 0;
+  max-width: 100%;
+  font: inherit;
+}
+.pf-field input {
+  flex: 1;
+}
+.pf button {
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--color-neutral-300);
+  border-radius: 10px;
+  background: white;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.pf button:disabled {
+  opacity: 0.5;
+  cursor: wait;
+}
+.pf-options {
+  display: flex;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+}
+.pf-options button {
+  flex: 1;
+  text-align: left;
+}
+.pf-options span {
+  display: block;
+  margin-top: var(--space-2);
+}
+.pf-options [aria-checked="true"] {
+  background: var(--color-teal-50);
+  border-color: var(--color-teal-700);
+  color: var(--color-teal-900);
+}
+.pf-account-actions {
+  display: flex;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+}
+.pf .pf-danger {
+  color: var(--color-coral-700);
+}
+.pf-account-form {
+  display: grid;
+  gap: var(--space-4);
+}
+.pf-account-form label,
+.pf-account-form input {
+  display: block;
+  width: 100%;
+}
+.pf-account-form input {
+  padding: var(--space-3);
+  margin-top: var(--space-2);
+  font: inherit;
+  border: 1px solid var(--color-neutral-300);
+  border-radius: 8px;
+}
+@media (max-width: 768px) {
+  .pf {
+    padding: var(--space-4);
+  }
+  .pf-card {
+    padding: var(--space-4);
+  }
+  .pf-field {
+    grid-template-columns: 1fr;
+    gap: var(--space-3);
+  }
+  .pf-identity {
+    align-items: flex-start;
+  }
+  .pf-options {
+    width: 100%;
+  }
+}
+
+.pf-account-form {
+  padding: var(--space-5);
+}

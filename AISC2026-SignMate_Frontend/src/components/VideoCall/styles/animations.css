@@ -1,0 +1,56 @@
+@keyframes vc-enter {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@keyframes vc-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes vc-heart {
+  0% {
+    opacity: 0;
+    transform: translateY(20px) scale(0.5);
+  }
+  25% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-240px) rotate(15deg) scale(1.3);
+  }
+}
+@keyframes vc-pop {
+  from {
+    transform: scale(0.5);
+    opacity: 0;
+  }
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+@keyframes vc-confetti {
+  from {
+    opacity: 0;
+    transform: rotate(calc(var(--i) * 30deg)) translateY(-25px);
+  }
+  to {
+    opacity: 0.8;
+    transform: rotate(calc(var(--i) * 30deg)) translateY(-68px);
+  }
+}
+@keyframes vc-progress {
+  from {
+    width: 0;
+  }
+  to {
+    width: var(--xp-progress, 81.67%);
+  }
+}

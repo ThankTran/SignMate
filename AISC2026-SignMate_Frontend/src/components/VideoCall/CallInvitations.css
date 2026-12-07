@@ -1,0 +1,101 @@
+.call-invitations {
+  padding: var(--space-5);
+  border: 1px solid var(--color-neutral-200);
+  border-radius: 18px;
+  background: var(--color-white);
+}
+.call-invitations__heading {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin-bottom: var(--space-5);
+}
+.call-invitations__heading > div {
+  flex: 1;
+  min-width: 0;
+}
+.call-invitations h2 {
+  margin: 0;
+}
+.call-invitations p {
+  margin: var(--space-1) 0 0;
+  color: var(--color-neutral-700);
+  font-size: var(--font-size-body);
+  line-height: 1.6;
+}
+.call-invitations__icon {
+  display: grid;
+  place-items: center;
+  flex: 0 0 44px;
+  height: 44px;
+  background: var(--color-teal-50);
+  border-radius: 12px;
+  color: var(--color-teal-700);
+}
+.call-invitations__count {
+  font-family: var(--font-family-mono);
+  color: var(--color-teal-700);
+}
+.call-invitations .call-invitations__empty {
+  padding: var(--space-5);
+  background: var(--color-neutral-50);
+  border-radius: 12px;
+}
+.call-invitations__item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding: var(--space-4) 0;
+  border-top: 1px solid var(--color-neutral-200);
+}
+.call-invitations__item > div:first-child {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.call-invitations__actions {
+  display: flex;
+  gap: var(--space-2);
+  flex-shrink: 0;
+}
+.call-invitations button {
+  min-height: 44px;
+  padding: var(--space-2) var(--space-4);
+  border-radius: 10px;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.call-invitations__accept {
+  background: var(--color-teal-700);
+  color: var(--color-white);
+  border: 1px solid var(--color-teal-700);
+}
+.call-invitations__decline {
+  background: var(--color-white);
+  color: var(--color-neutral-700);
+  border: 1px solid var(--color-neutral-200);
+}
+.call-invitations button:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+.call-invitations button:hover:not(:disabled) {
+  filter: brightness(0.95);
+}
+@media (max-width: 640px) {
+  .call-invitations {
+    padding: var(--space-4);
+  }
+  .call-invitations__item {
+    align-items: stretch;
+    flex-direction: column;
+    gap: var(--space-3);
+  }
+  .call-invitations__actions button {
+    flex: 1;
+  }
+  .call-invitations .call-invitations__empty {
+    padding: var(--space-4);
+  }
+}

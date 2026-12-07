@@ -1,0 +1,122 @@
+/* =========================================================
+   LEARNING PATH PAGE
+   ========================================================= */
+
+.lp-page {
+  display: grid;
+  padding: var(--space-5) var(--page-gutter) var(--space-6);
+  min-height: 100%;
+  align-items: start;
+  gap: var(--space-6);
+  grid-template-columns: minmax(0, 1fr) 320px;
+}
+
+/* =========================================================
+   LEFT COLUMN (HERO JOURNEY)
+   ========================================================= */
+
+.lp-page__main {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  min-width: 0;
+}
+
+/* =========================================================
+   RIGHT COLUMN (SIDEBAR)
+   ========================================================= */
+
+.lp-page__sidebar {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  position: sticky;
+  min-width: 0;
+  top: 20px;
+  max-height: calc(100dvh - 96px);
+  box-sizing: border-box;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: var(--space-1);
+  scrollbar-width: thin;
+}
+
+.lp-page__daily {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.lp-page__daily-note {
+  font-family: var(--font-family-mono);
+  font-size: 12px;
+  color: #64748b;
+  text-align: center;
+  margin: 0;
+}
+
+/* =========================================================
+   RESPONSIVE (TABLET & MOBILE)
+   ========================================================= */
+
+@media (max-width: 1024px) {
+  .lp-page {
+    padding: var(--space-4) var(--page-gutter) var(--space-5);
+    grid-template-columns: minmax(0, 1fr) 280px;
+    gap: var(--space-4);
+  }
+
+  .lp-page__sidebar {
+    position: static;
+    max-height: none;
+    overflow: visible;
+  }
+}
+
+@media (max-width: 768px) {
+  .lp-page {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--space-4);
+    padding: var(--space-3) var(--page-gutter) var(--space-5);
+  }
+
+  .lp-page__main {
+    display: contents;
+  }
+
+  .lp-page__sidebar {
+    display: contents;
+    max-height: none;
+    overflow: visible;
+  }
+
+  /* Clear priority on mobile: Banner -> Next Up -> 3D Journey -> Secondary Stats */
+  .lp-page .lp-banner {
+    order: 0;
+    width: 100%;
+    min-width: 0;
+  }
+
+  .lp-page .lp-next {
+    order: 1;
+    width: 100%;
+  }
+
+  .lp-page .lp-journey-container,
+  .lp-page .lp-curve {
+    order: 2;
+    width: 100%;
+  }
+
+  .lp-page .lp-progress {
+    order: 3;
+    width: 100%;
+  }
+
+  .lp-page .lp-page__daily {
+    order: 4;
+    width: 100%;
+  }
+}

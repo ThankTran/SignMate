@@ -1,0 +1,99 @@
+.trans-tabs {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  background-color: var(--color-neutral-100, #f1efe8);
+  padding: 8px;
+  border-radius: var(--radius-lg, 16px);
+  border: 1px solid var(--color-neutral-200, #d3d1c7);
+  width: 100%;
+}
+
+.trans-tab {
+  background-color: transparent;
+  border: 1px solid transparent;
+  border-radius: var(--radius-md, 12px);
+  padding: 12px 14px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  text-align: left;
+  cursor: pointer;
+  transition: all var(--duration-base, 200ms) var(--ease-standard);
+  outline: none;
+  position: relative;
+}
+
+.trans-tab:hover:not(.trans-tab--active) {
+  background-color: rgba(255, 255, 255, 0.6);
+  border-color: var(--color-neutral-200, #d3d1c7);
+}
+
+.trans-tab:focus-visible {
+  box-shadow: 0 0 0 2px var(--color-teal-500, #1d9e75);
+}
+
+.trans-tabs .trans-tab[role="tab"] {
+  text-decoration: none;
+}
+
+.trans-tab--active {
+  background-color: #ffffff;
+  border-color: var(--color-neutral-200, #d3d1c7);
+  box-shadow: var(--shadow-sm);
+}
+
+.trans-tab__icon-wrapper {
+  width: 36px;
+  height: 36px;
+  border-radius: var(--radius-md, 12px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: var(--color-neutral-200, #d3d1c7);
+  color: var(--color-neutral-700, #5f5e5a);
+  flex-shrink: 0;
+  transition: all var(--duration-fast, 120ms);
+}
+
+.trans-tab--active .trans-tab__icon-wrapper {
+  background-color: var(--color-teal-50, #e1f5ee);
+  color: var(--color-teal-500, #1d9e75);
+}
+
+.trans-tab__text {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.trans-tab__title {
+  font-family: var(--font-family-main);
+  font-size: 0.9375rem;
+  font-weight: 700;
+  color: var(--color-neutral-900, #444441);
+}
+
+.trans-tab--active .trans-tab__title {
+  color: var(--color-teal-700, #0f6e56);
+}
+
+.trans-tab__desc {
+  font-size: 0.75rem;
+  color: var(--color-neutral-500, #888780);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  margin-top: 2px;
+}
+
+@media (max-width: 840px) {
+  .trans-tabs {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+
+  .trans-tab__desc {
+    display: none;
+  }
+}

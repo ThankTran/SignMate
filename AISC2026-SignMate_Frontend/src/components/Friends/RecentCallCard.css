@@ -1,0 +1,126 @@
+.recent-call-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+
+  min-width: 0;
+  scroll-snap-align: start;
+
+  padding: var(--space-3) var(--space-3) var(--space-3);
+
+  border: 1px solid var(--color-neutral-200);
+  border-radius: 10px;
+
+  background: #ffffff;
+  box-shadow: 0 8px 18px rgba(68, 68, 65, 0.04);
+
+  transition: transform var(--duration-base) var(--ease-standard);
+}
+
+.recent-call-card:hover {
+  border-color: rgba(29, 158, 117, 0.3);
+  box-shadow: 0 12px 24px rgba(8, 80, 65, 0.08);
+  transform: translateY(-1px);
+}
+
+.recent-call-card__avatar-wrap {
+  position: relative;
+  margin-bottom: var(--space-2);
+  padding: 0;
+  border-radius: 50%;
+  background: var(--color-neutral-100);
+}
+
+.recent-call-card__avatar {
+  display: block;
+  width: 52px;
+  height: 52px;
+
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid var(--color-neutral-50);
+
+  background: var(--color-neutral-100);
+}
+
+.recent-call-card__name {
+  margin-bottom: var(--space-1);
+  color: var(--color-neutral-900);
+  font-size: var(--text-sm);
+  font-weight: var(--font-weight-bold);
+  text-align: center;
+
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+
+.recent-call-card__time {
+  margin-bottom: var(--space-2);
+  font-size: var(--font-size-caption);
+  color: var(--color-neutral-700);
+}
+
+.recent-call-card__action {
+  width: 100%;
+  min-height: 32px;
+
+  padding: var(--space-1) var(--space-2);
+
+  border: none;
+  border-radius: 6px;
+
+  background: var(--color-teal-700);
+  color: white;
+
+  font-family: var(--font-family-body);
+  font-size: var(--font-size-caption);
+  font-weight: var(--font-weight-semibold);
+
+  cursor: pointer;
+  transition:
+    opacity var(--duration-base) var(--ease-standard),
+    transform var(--duration-base) var(--ease-standard);
+}
+
+.recent-call-card__action:hover:not(:disabled) {
+  background: var(--color-teal-700);
+}
+
+.recent-call-card__action:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+.recent-call-card__action:focus-visible {
+  outline: 2px solid var(--color-teal-500);
+  outline-offset: 2px;
+}
+
+.recent-call-card__action:disabled {
+  cursor: default;
+}
+
+.recent-call-card__action--sent {
+  background: var(--color-teal-50);
+  color: var(--color-teal-700);
+}
+
+@media (max-width: 768px) {
+  .recent-call-card {
+    padding: var(--space-3) var(--space-3) var(--space-3);
+  }
+
+  .recent-call-card__avatar {
+    width: 52px;
+    height: 52px;
+  }
+}
+
+@media (max-width: 768px) {
+  .recent-call-card__action {
+    min-height: 44px;
+    min-width: 44px;
+  }
+}

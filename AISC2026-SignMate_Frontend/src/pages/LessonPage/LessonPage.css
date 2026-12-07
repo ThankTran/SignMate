@@ -1,0 +1,37 @@
+/* =========================================================
+   LESSON PAGE
+   ========================================================= */
+
+.lesson {
+  display: flex;
+  flex-direction: column;
+
+  background: #f8f9fa;
+}
+
+/* ===== TOP NAV (flex none) ===== */
+.lesson__topnav {
+  flex-shrink: 0;
+}
+
+/* ===== BODY ===== */
+.lesson__body {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  gap: var(--space-5);
+
+  padding: var(--space-5) var(--page-gutter) var(--space-5);
+}
+
+@media (max-width: 1024px) {
+  .lesson__body {
+    grid-template-columns: 1fr;
+    padding: var(--space-4) var(--page-gutter) var(--space-4);
+    align-content: start;
+  }
+}
+
+/* ===== FOOTER (flex none) ===== */
+.lesson__footer {
+  flex-shrink: 0;
+}

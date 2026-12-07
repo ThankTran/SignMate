@@ -1,0 +1,14 @@
+.env
+.env.*
+!.env.example
+api.txt
+docker-compose.override.yml
+*.dump
+*.safetensors
+*.pth
+node_modules/
+target/
+.venv*/
+__pycache__/
+.pytest_cache/
+**/data/kaggle_metadata/download_failures.txt

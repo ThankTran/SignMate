@@ -1,0 +1,160 @@
+.vc-button {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: var(--space-2);
+  text-decoration: none;
+  border: 1px solid transparent;
+  border-radius: 11px;
+  padding: var(--space-4) var(--space-5);
+  font-weight: 600;
+  font-size: var(--font-size-caption);
+  box-shadow: var(--shadow-sm);
+  transition: transform var(--duration-base) var(--ease-standard);
+  background: var(--color-coral-700);
+  color: var(--color-white);
+}
+.vc-button:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-sm);
+}
+.vc-secondary {
+  border-color: var(--color-neutral-200);
+  box-shadow: none;
+  background: var(--color-white);
+  color: var(--color-teal-800);
+  border: 1px solid var(--color-teal-600);
+}
+.vc-thanks {
+  padding-top: var(--space-2);
+}
+.vc-celebration {
+  position: relative;
+  width: 170px;
+  height: 110px;
+  margin: auto;
+  display: grid;
+  place-items: center;
+}
+.vc-celebration-check {
+  width: 77px;
+  height: 77px;
+  border-radius: 50%;
+  background: var(--color-teal-700);
+  color: var(--color-white);
+  display: grid;
+  place-items: center;
+  box-shadow:
+    0 0 0 10px color-mix(in srgb, var(--color-teal-600) 3.14%, transparent),
+    0 0 40px color-mix(in srgb, var(--color-teal-200) 27.06%, transparent);
+  animation: vc-pop calc(var(--duration-slow) * 2) var(--ease-standard);
+}
+.vc-celebration > i {
+  position: absolute;
+  width: 5px;
+  height: 10px;
+  border-radius: 2px;
+  background: var(--color-teal-200);
+  left: 50%;
+  top: 50%;
+  transform: rotate(calc(var(--i) * 30deg)) translateY(-65px);
+  animation: vc-confetti calc(var(--duration-slow) * 3) var(--ease-standard) both;
+  animation-delay: calc(var(--i) * var(--duration-fast));
+}
+.vc-celebration > i:nth-child(3n) {
+  background: var(--color-coral-200);
+}
+.vc-celebration > i:nth-child(3n + 1) {
+  background: var(--color-teal-200);
+}
+.vc-thanks > h1 {
+  font-size: var(--font-size-h1);
+}
+.vc-rewards {
+  text-align: left;
+  padding: var(--space-5);
+}
+.vc-rewards h2 {
+  font-size: var(--font-size-h2);
+}
+.vc-reward-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-3);
+  margin: var(--space-5) 0;
+}
+.vc-reward-grid > div {
+  position: relative;
+  background: var(--color-teal-50);
+  border: 1px solid var(--color-teal-50);
+  border-radius: var(--radius-md);
+  padding: var(--space-4);
+  color: var(--color-teal-800);
+}
+.vc-reward-grid > div:last-child {
+  background: var(--color-coral-50);
+  border-color: var(--color-coral-50);
+  color: var(--color-coral-700);
+}
+.vc-reward-grid svg {
+  position: absolute;
+  right: 14px;
+  top: 16px;
+  opacity: 0.35;
+}
+.vc-reward-grid small {
+  font-size: var(--font-size-caption);
+  display: block;
+}
+.vc-reward-grid strong {
+  font-family: var(--font-family-mono);
+  font-size: var(--font-size-number-lg);
+  display: block;
+  margin-top: var(--space-2);
+}
+.vc-reward-grid strong > span {
+  font-size: var(--font-size-caption);
+}
+.vc-level {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: var(--font-size-caption);
+  margin-bottom: var(--space-2);
+}
+.vc-level small {
+  font-size: var(--font-size-caption);
+  color: var(--color-neutral-700);
+}
+.vc-progress {
+  height: 9px;
+  background: var(--color-neutral-100);
+  border-radius: 20px;
+  overflow: hidden;
+}
+.vc-progress span {
+  display: block;
+  height: 100%;
+  width: var(--xp-progress, 81.67%);
+  background: var(--color-teal-600);
+  border-radius: 20px;
+  animation: vc-progress calc(var(--duration-slow) * 5) var(--ease-standard) both;
+}
+.vc-rewards > p {
+  text-align: center;
+  font-size: var(--font-size-caption);
+  color: var(--color-neutral-700);
+  margin-top: var(--space-3);
+}
+.vc-thanks-note {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--font-size-caption);
+  color: var(--color-neutral-700);
+  margin-top: var(--space-5);
+}
+.vc-secondary:hover {
+  background: var(--color-teal-50);
+}

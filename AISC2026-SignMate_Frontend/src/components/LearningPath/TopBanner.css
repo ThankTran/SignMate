@@ -1,0 +1,100 @@
+/* =========================================================
+   TOP BANNER
+   ========================================================= */
+
+.lp-banner {
+  background: var(--color-teal-700);
+  border-radius: 18px;
+  padding: var(--space-5) var(--space-6);
+  color: var(--color-white);
+}
+
+.lp-banner__content {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-5);
+}
+
+/* --- Left --- */
+
+.lp-banner__left {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.lp-banner__tag {
+  display: inline-flex;
+  align-self: flex-start;
+  padding: var(--space-1) var(--space-3);
+  border-radius: 20px;
+  background: color-mix(in srgb, var(--color-white) 20%, transparent);
+  font-size: var(--font-size-caption);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.lp-banner__title {
+  font-family: var(--font-family-main);
+  font-size: var(--font-size-h1);
+  font-weight: 700;
+  line-height: 1.25;
+  margin: 0;
+}
+
+.lp-banner__subtitle {
+  font-family: var(--font-family-body);
+  font-size: var(--text-sm);
+  opacity: 0.85;
+  margin: 0;
+}
+
+/* --- Right --- */
+
+.lp-banner__right {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+  flex-shrink: 0;
+}
+
+.lp-banner__icon-circle {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--color-white) 18%, transparent);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.lp-banner__badge {
+  padding: var(--space-1) var(--space-3);
+  border-radius: 20px;
+  background: color-mix(in srgb, var(--color-white) 22%, transparent);
+  font-size: var(--font-size-caption);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+/* =========================================================
+   RESPONSIVE
+   ========================================================= */
+
+@media (max-width: 640px) {
+  .lp-banner {
+    padding: var(--space-4) var(--space-4);
+  }
+
+  .lp-banner__title {
+    font-size: var(--font-size-h1);
+  }
+
+  .lp-banner__icon-circle {
+    width: 44px;
+    height: 44px;
+  }
+}

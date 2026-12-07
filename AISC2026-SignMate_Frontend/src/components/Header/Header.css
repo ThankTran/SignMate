@@ -1,0 +1,324 @@
+/* =========================================================
+   HEADER
+   ========================================================= */
+
+.header {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+
+  width: 100%;
+  height: 64px;
+
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  padding: 0 var(--page-gutter, var(--space-6)) 0;
+  box-sizing: border-box;
+
+  background: var(--color-neutral-50);
+  border-bottom: 1px solid var(--color-neutral-200);
+}
+
+.header__left {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+}
+
+.header__right {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+
+  flex-shrink: 0;
+}
+
+/* =========================================================
+   ICON BUTTON (dùng chung cho Notification, Settings)
+   ========================================================= */
+
+.header-icon-btn {
+  position: relative;
+
+  width: 38px;
+  height: 38px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  border: none;
+  border-radius: 8px;
+
+  background: transparent;
+  color: var(--color-neutral-700);
+
+  cursor: pointer;
+
+  transition: none;
+}
+
+.header-icon-btn:hover {
+  background: var(--color-neutral-100);
+  color: var(--color-teal-600, var(--color-teal-700));
+}
+
+.header-icon-btn:focus-visible {
+  outline: 2px solid var(--color-teal-500);
+  outline-offset: 2px;
+}
+
+/* =========================================================
+   SEARCH
+   ========================================================= */
+
+/* =========================================================
+   NOTIFICATION
+   ========================================================= */
+
+.header-notification {
+  position: relative;
+}
+
+.header-notification__badge {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+
+  min-width: 15px;
+  height: 15px;
+  padding: 0 var(--space-1);
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  border-radius: 999px;
+
+  background: var(--color-coral-700);
+  color: white;
+
+  font-family: var(--font-family-mono);
+  font-size: var(--font-size-caption);
+  font-weight: var(--font-weight-bold);
+  line-height: 1;
+}
+
+.header-notification__dropdown {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+
+  width: 320px;
+  max-height: 400px;
+
+  display: flex;
+  flex-direction: column;
+
+  border-radius: 10px;
+  border: 1px solid var(--color-neutral-200);
+
+  background: var(--color-neutral-50);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+
+  overflow: hidden;
+  z-index: 60;
+}
+
+.header-notification__dropdown-title {
+  padding: var(--space-3) var(--space-4);
+
+  font-family: var(--font-family-main);
+  font-size: var(--text-sm);
+  font-weight: var(--font-weight-bold);
+  color: var(--color-neutral-900);
+
+  border-bottom: 1px solid var(--color-neutral-200);
+}
+
+.header-notification__empty {
+  padding: var(--space-5) var(--space-4);
+
+  text-align: center;
+
+  font-family: var(--font-family-body);
+  font-size: var(--text-sm);
+  color: var(--color-neutral-700);
+}
+
+.header-notification__list {
+  list-style: none;
+  margin: 0;
+  padding: var(--space-1);
+
+  overflow-y: auto;
+}
+
+.header-notification__item {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+
+  padding: var(--space-2) var(--space-3);
+
+  border-radius: 8px;
+
+  cursor: pointer;
+
+  transition: none;
+}
+
+.header-notification__item:hover {
+  background: var(--color-neutral-100);
+}
+
+.header-notification__item--unread {
+  background: var(--color-teal-50);
+}
+
+.header-notification__item--unread:hover {
+  background: var(--color-teal-100);
+}
+
+.header-notification__item-title {
+  font-family: var(--font-family-body);
+  font-size: var(--text-sm);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-neutral-900);
+}
+
+.header-notification__item-time {
+  font-family: var(--font-family-body);
+  font-size: var(--font-size-caption);
+  color: var(--color-neutral-700);
+}
+
+/* =========================================================
+   SETTINGS
+   ========================================================= */
+
+.header-settings {
+  position: relative;
+}
+
+.header-settings__dropdown {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+
+  min-width: 180px;
+
+  display: flex;
+  flex-direction: column;
+
+  padding: var(--space-1);
+
+  border-radius: 10px;
+  border: 1px solid var(--color-neutral-200);
+
+  background: var(--color-neutral-50);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+
+  z-index: 60;
+}
+
+.header-settings__item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+
+  padding: var(--space-2) var(--space-2);
+
+  border: none;
+  border-radius: 8px;
+
+  background: transparent;
+  color: var(--color-neutral-700);
+
+  font-family: var(--font-family-body);
+  font-size: var(--text-sm);
+  font-weight: var(--font-weight-medium);
+
+  text-align: left;
+  cursor: pointer;
+
+  transition: none;
+}
+
+.header-settings__item:hover {
+  background: var(--color-teal-50);
+  color: var(--color-teal-700);
+}
+
+.header-settings__divider {
+  border: 0;
+  border-top: 1px solid var(--color-neutral-200);
+  margin: var(--space-1) var(--space-1);
+}
+
+.header-settings__item--logout {
+  color: var(--color-coral-700);
+}
+
+.header-settings__item--logout:hover {
+  background: var(--color-coral-50);
+  color: var(--color-coral-900);
+}
+
+.header-settings__item:focus-visible {
+  outline: 2px solid var(--color-teal-500);
+  outline-offset: 2px;
+}
+
+.header-settings__item:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+.header-settings__error {
+  max-width: 240px;
+  margin: var(--space-1) var(--space-2);
+  font-size: var(--font-size-caption);
+  line-height: 1.5;
+  color: var(--color-coral-700);
+}
+
+/* =========================================================
+   RESPONSIVE
+   ========================================================= */
+
+@media (max-width: 768px) {
+  .header {
+    padding: 0 var(--page-gutter, var(--space-4)) 0;
+  }
+
+  .header-notification__dropdown {
+    width: 280px;
+  }
+}
+.header__left {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-width: 0;
+}
+.header-icon-btn {
+  min-width: 44px;
+  min-height: 44px;
+}
+.header-notification__item {
+  width: 100%;
+  text-align: left;
+  border: 0;
+  cursor: pointer;
+}
+.notification-read-all {
+  padding: var(--space-3) var(--space-4);
+  min-height: 44px;
+  color: var(--color-teal-700);
+}
+.header-notification__dropdown {
+  max-width: calc(100vw - 32px);
+}

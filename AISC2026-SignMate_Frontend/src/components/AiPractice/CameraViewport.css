@@ -1,0 +1,421 @@
+/* =========================================================
+   CAMERA VIEWPORT
+   ========================================================= */
+
+.cam-viewport {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  min-height: 560px;
+  border-radius: 24px;
+  overflow: hidden;
+  background: var(--color-neutral-900);
+}
+
+/* ===== STATUS BADGES (top-left) ===== */
+.cam-viewport__badges-top {
+  position: absolute;
+  top: 16px;
+  left: 16px;
+  z-index: 10;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.cam-viewport__badge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: var(--space-1) var(--space-3);
+  border-radius: 999px;
+  font-family: var(--font-family-body);
+  font-size: var(--font-size-caption);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-white);
+  white-space: nowrap;
+}
+
+.cam-viewport__badge--camera {
+  background: var(--color-neutral-900);
+}
+.cam-viewport__badge--camera.cam-viewport__badge--waiting {
+  background: var(--color-neutral-900);
+}
+.cam-viewport__badge--camera.cam-viewport__badge--active {
+  background: var(--color-neutral-900);
+}
+.cam-viewport__badge--camera.cam-viewport__badge--off {
+  background: var(--color-neutral-900);
+}
+
+.cam-viewport__badge--recording {
+  background: var(--color-neutral-900);
+}
+
+.cam-viewport__badge--processing {
+  background: var(--color-neutral-900);
+}
+
+.cam-viewport__badge--paused {
+  background: var(--color-neutral-900);
+}
+
+/* Blinking red dot */
+.cam-viewport__rec-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--color-purple-200);
+  animation: cam-rec-blink calc(var(--duration-slow) * 3) var(--ease-standard) infinite;
+}
+
+@keyframes cam-rec-blink {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.2;
+  }
+}
+
+/* ===== VIDEO AREA ===== */
+.cam-viewport__video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.cam-viewport__video-element {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+  object-fit: cover;
+  /* Mirror giống soi gương để giơ tay tự nhiên */
+  transform: scaleX(-1);
+}
+
+.cam-viewport__video-bg {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: radial-gradient(
+    ellipse at 50% 60%,
+    rgba(20, 20, 34, 0.25) 0%,
+    rgba(18, 19, 28, 0.15) 60%,
+    rgba(18, 19, 28, 0.5) 100%
+  );
+}
+
+.cam-viewport__skeleton {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 2;
+  object-fit: contain;
+}
+
+/* ===== ERROR OVERLAY (permission denied) ===== */
+.cam-viewport__error {
+  position: absolute;
+  inset: 0;
+  z-index: 9;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  background: var(--color-neutral-900);
+  color: var(--color-white);
+}
+
+.cam-viewport__error p {
+  font-family: var(--font-family-body);
+  font-size: var(--text-sm);
+  font-weight: var(--font-weight-semibold);
+  text-align: center;
+  max-width: 320px;
+  line-height: 1.5;
+}
+
+/* ===== CAMERA OFF / PLACEHOLDER ===== */
+.cam-viewport__camera-off {
+  position: absolute;
+  inset: 0;
+  z-index: 9;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-3);
+  background: var(--color-neutral-900);
+  color: var(--color-white);
+}
+
+.cam-viewport__camera-off svg {
+  opacity: 0.35;
+}
+
+.cam-viewport__camera-off p {
+  font-family: var(--font-family-body);
+  font-size: var(--text-sm);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-white);
+  text-align: center;
+  max-width: 260px;
+  line-height: 1.5;
+}
+
+/* ===== COUNTDOWN ===== */
+.cam-viewport__countdown {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--color-neutral-900);
+  animation: none;
+}
+
+.cam-viewport__countdown-num {
+  font-size: var(--text-5xl);
+  font-weight: var(--font-weight-bold);
+  color: var(--color-white);
+  text-shadow:
+    0 0 40px rgba(127, 119, 221, 0.7),
+    0 0 80px rgba(127, 119, 221, 0.3);
+  animation: cam-countdown-pop calc(var(--duration-slow) * 3) var(--ease-standard);
+
+  font-family: var(--font-family-mono);
+}
+
+@keyframes cam-countdown-pop {
+  0% {
+    transform: scale(2.2);
+    opacity: 0;
+  }
+  30% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(0.9);
+    opacity: 0.9;
+  }
+}
+
+/* ===== IDLE PROMPT ===== */
+.cam-viewport__idle-prompt {
+  position: absolute;
+  inset: 0;
+  z-index: 8;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.cam-viewport__idle-prompt p {
+  padding: var(--space-2) var(--space-4);
+  border-radius: 999px;
+  background: var(--color-neutral-900);
+  color: var(--color-white);
+  font-family: var(--font-family-body);
+  font-size: var(--font-size-caption);
+  font-weight: var(--font-weight-semibold);
+}
+
+/* ===== PAUSED OVERLAY ===== */
+.cam-viewport__paused-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 15;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  background: var(--color-neutral-900);
+  color: var(--color-white);
+}
+
+.cam-viewport__paused-overlay p {
+  font-family: var(--font-family-body);
+  font-size: var(--font-size-body);
+  font-weight: var(--font-weight-semibold);
+}
+
+/* ===== BOTTOM-LEFT SIGN INFO (clickable -> mở đề bài) ===== */
+.cam-viewport__sign-info {
+  position: absolute;
+  bottom: 16px;
+  left: 16px;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-1) var(--space-3);
+  border-radius: 12px;
+  border: none;
+  background: var(--color-neutral-900);
+  color: inherit;
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: transform var(--duration-fast) var(--ease-standard);
+}
+
+.cam-viewport__sign-info:hover {
+  background: var(--color-neutral-900);
+  transform: translateY(-1px);
+}
+
+.cam-viewport__sign-info:focus-visible {
+  outline: 2px solid var(--color-teal-500);
+  outline-offset: 2px;
+}
+
+.cam-viewport__sign-quote {
+  font-size: var(--text-lg);
+  font-weight: var(--font-weight-bold);
+  color: var(--color-white);
+}
+
+.cam-viewport__sign-label {
+  font-family: var(--font-family-body);
+  font-size: var(--font-size-caption);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-white);
+}
+
+.cam-viewport__sign-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--color-purple-700);
+  color: var(--color-white);
+  flex-shrink: 0;
+}
+
+/* ===== BOTTOM-RIGHT CONFIDENCE ===== */
+.cam-viewport__confidence {
+  position: absolute;
+  bottom: 16px;
+  right: 16px;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: var(--space-1) var(--space-3);
+  border-radius: 10px;
+  background: var(--color-neutral-900);
+}
+
+.cam-viewport__conf-label {
+  font-size: var(--font-size-caption);
+  font-weight: var(--font-weight-bold);
+  color: var(--color-white);
+  letter-spacing: 0.5px;
+}
+
+.cam-viewport__conf-icon {
+  color: var(--color-white);
+}
+.cam-viewport__conf-icon--high {
+  color: var(--color-purple-100);
+}
+.cam-viewport__conf-icon--medium {
+  color: var(--color-purple-200);
+}
+.cam-viewport__conf-icon--low {
+  color: var(--color-white);
+}
+
+.cam-viewport__conf-value {
+  font-family: var(--font-family-mono);
+  font-size: var(--font-size-caption);
+  font-weight: var(--font-weight-bold);
+  color: var(--color-white);
+}
+.cam-viewport__conf-value--high {
+  color: var(--color-purple-100);
+}
+.cam-viewport__conf-value--medium {
+  color: var(--color-purple-200);
+}
+.cam-viewport__conf-value--low {
+  color: var(--color-white);
+}
+
+/* ===== RESPONSIVE ===== */
+@media (max-width: 768px) {
+  .cam-viewport {
+    aspect-ratio: 4 / 3;
+    min-height: 320px;
+    border-radius: 18px;
+  }
+
+  .cam-viewport__countdown-num {
+    font-size: var(--text-5xl);
+
+    font-family: var(--font-family-mono);
+  }
+
+  .cam-viewport__badges-top {
+    top: 10px;
+    left: 10px;
+    gap: var(--space-1);
+  }
+
+  .cam-viewport__badge {
+    padding: var(--space-1) var(--space-2);
+    font-size: var(--font-size-caption);
+  }
+}
+
+@media (max-width: 768px) {
+  .cam-viewport__sign-info {
+    min-height: 44px;
+  }
+}
+.cam-viewport--ready {
+  outline: 3px solid #16834b;
+  outline-offset: -3px;
+}
+.cam-viewport--adjust {
+  outline: 3px solid #e69a23;
+  outline-offset: -3px;
+}
+.cam-viewport__framing {
+  position: absolute;
+  z-index: 11;
+  top: 60px;
+  left: 16px;
+  right: 16px;
+  padding: 10px 14px;
+  border-radius: 10px;
+  background: #432b08;
+  color: #fff2d5;
+  display: grid;
+  gap: 4px;
+  font-size: 14px;
+  line-height: 1.5;
+  pointer-events: none;
+}
+.cam-viewport--ready .cam-viewport__framing {
+  background: #10492e;
+  color: #e6fff0;
+}
+.cam-viewport__video-element {
+  object-fit: contain;
+}
