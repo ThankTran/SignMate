@@ -8,6 +8,8 @@ import java.time.Duration;
 import java.util.List;
 import java.util.Set;
 import java.util.regex.Pattern;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Profile;
 import org.springframework.http.HttpHeaders;
@@ -44,6 +46,8 @@ public class AiGatewayController {
     private static final List<Pattern> READ_ROUTES = java.util.Arrays.stream(PUBLIC_READS)
         .map(path -> Pattern.compile(path.replace("*", "[^/]+"))).toList();
 
+    private static final Logger LOG = LoggerFactory.getLogger(AiGatewayController.class);
+
     private final String handsign;
     private final String vsl;
     private final RestClient client;
@@ -75,6 +79,7 @@ public class AiGatewayController {
         }
 
         boolean isHandsign = path.startsWith("/handsign/");
+        String service = isHandsign ? "handsign" : "fast-api-trans-vsl";
         String query = request.getQueryString();
         URI target = URI.create((isHandsign ? handsign : vsl)
             + path.substring(isHandsign ? "/handsign".length() : "/vsl".length())
@@ -109,6 +114,9 @@ public class AiGatewayController {
 
         try {
             outgoing.exchange((sent, received) -> {
+                if (received.getStatusCode().is5xxServerError()) {
+                    LOG.warn("AI service {} returned HTTP {}", service, received.getStatusCode().value());
+                }
                 response.setStatus(received.getStatusCode().value());
                 for (String header : List.of(HttpHeaders.CONTENT_TYPE, HttpHeaders.CONTENT_RANGE,
                     HttpHeaders.ACCEPT_RANGES, HttpHeaders.CONTENT_LENGTH)) {
@@ -123,6 +131,10 @@ public class AiGatewayController {
                 return null;
             });
         } catch (ResourceAccessException unavailable) {
+            // The binding URL and underlying exception messages may contain credentials.
+            LOG.warn("AI service {} transport error: {} ({})", service,
+                unavailable.getMostSpecificCause().getClass().getSimpleName(),
+                unavailable.getCause() == null ? "no cause" : unavailable.getCause().getClass().getSimpleName());
             if (!response.isCommitted()) {
                 response.reset();
                 response.sendError(502, "AI service unavailable");
