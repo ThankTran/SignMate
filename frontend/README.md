@@ -33,27 +33,11 @@ Internet access is required for dependencies, AI models, and the video dataset. 
 
 ## 2. 🚀 Setup & run
 
-Mở Docker Desktop. Từ thư mục chứa các repo, vào thư mục backend:
+Lần đầu, làm theo [hướng dẫn cài đặt ở README chính](../README.md#chạy-trên-một-máy-mới-windows).
+Để build lại sau khi sửa frontend, chạy từ thư mục gốc `SignMate`:
 
 ```powershell
 cd backend
-```
-
-**Build toàn bộ lần đầu**
-
-```powershell
-docker compose -p signmate up -d --build
-```
-
-**Sau khi chỉ sửa code frontend**
-
-```powershell
-docker compose -p signmate up -d --build --no-deps frontend
-```
-
-Nếu Docker báo `exec /bin/sh: exec format error`, dùng builder có sẵn trên máy DEMO:
-
-```powershell
 $env:BUILDX_BUILDER = "signmate-builder"
 docker compose -p signmate up -d --build --no-deps frontend
 ```
@@ -65,7 +49,7 @@ Mở [localhost:3080](http://localhost:3080).
 **Chạy lại**
 
 ```powershell
-docker compose -p signmate up -d
+docker compose -p signmate up -d --no-build
 ```
 
 Mở [localhost:3080](http://localhost:3080). Máy cùng mạng mở `http://<IP-máy-chủ>:3080`.
