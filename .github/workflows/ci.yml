@@ -69,7 +69,7 @@ jobs:
           cache-dependency-path: |
             HandSign/requirements.txt
             fast-api-trans-vsl/requirements.txt
-      - run: sudo apt-get update && sudo apt-get install -y --no-install-recommends ffmpeg libgl1 libglib2.0-0
+      - run: sudo apt-get update && sudo apt-get install -y --no-install-recommends ffmpeg libgl1 libglib2.0-0 libgles2 libegl1
       - name: Install CPU inference dependencies
         run: |
           python -m pip install --index-url https://download.pytorch.org/whl/cpu 'torch>=2.6,<3' 'torchvision>=0.21,<1'
