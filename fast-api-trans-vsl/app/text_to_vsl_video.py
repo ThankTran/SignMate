@@ -1,6 +1,9 @@
 from __future__ import annotations
 
+import base64
 import csv
+import os
+import tempfile
 import hashlib
 import subprocess
 import uuid
@@ -14,7 +17,8 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 LABELS_FILE = BASE_DIR / "data" / "kaggle_metadata" / "labels.csv"
 FULL_DATA_DIR = BASE_DIR / "data" / "kaggle_dataset" / "videos"
 FRONTEND_DATA_DIR = BASE_DIR.parent / "frontend" / "public" / "videos" / "vsl"
-GENERATED_DIR = BASE_DIR / "static" / "generated"
+INLINE_VIDEO = os.getenv("SIGNMATE_INLINE_VSL_VIDEO") == "1"
+GENERATED_DIR = Path("/tmp/vsl-generated") if INLINE_VIDEO else BASE_DIR / "static" / "generated"
 
 
 class DatasetUnavailable(RuntimeError):
@@ -22,6 +26,10 @@ class DatasetUnavailable(RuntimeError):
 
 
 class VideoAssemblyError(RuntimeError):
+    pass
+
+
+class VideoTooLarge(VideoAssemblyError):
     pass
 
 
@@ -123,16 +131,18 @@ class KaggleVSLDictionary:
         return resolved
 
 
-def assemble_videos(clips: list[dict], cache_key: str) -> Path:
+def assemble_videos(clips: list[dict], cache_key: str, directory: Path | None = None) -> Path:
+    if directory is None:
+        directory = GENERATED_DIR
     if not clips:
         raise VideoAssemblyError("Không có video để ghép")
-    GENERATED_DIR.mkdir(parents=True, exist_ok=True)
-    output = GENERATED_DIR / f"{cache_key}.mp4"
+    directory.mkdir(parents=True, exist_ok=True)
+    output = directory / f"{cache_key}.mp4"
     if output.is_file() and output.stat().st_size > 0:
         return output
     # Publish only complete files: concurrent requests must not stream an MP4
     # while ffmpeg is still writing it.
-    temporary_output = GENERATED_DIR / f"{cache_key}-{uuid.uuid4().hex}.tmp.mp4"
+    temporary_output = directory / f"{cache_key}-{uuid.uuid4().hex}.tmp.mp4"
     try:
         import imageio_ffmpeg
 
@@ -185,6 +195,19 @@ def assemble_videos(clips: list[dict], cache_key: str) -> Path:
     return output
 
 
+def assembled_video_url(clips: list[dict], cache_key: str) -> str:
+    if not INLINE_VIDEO:
+        output = assemble_videos(clips, cache_key)
+        return f"/static/generated/{output.name}"
+
+    with tempfile.TemporaryDirectory(prefix="vsl-") as directory:
+        output = assemble_videos(clips, cache_key, Path(directory))
+        if output.stat().st_size > 3 * 1024 * 1024:
+            raise VideoTooLarge("Video kết quả quá lớn. Hãy thử với câu ngắn hơn.")
+        encoded = base64.b64encode(output.read_bytes()).decode("ascii")
+    return f"data:video/mp4;base64,{encoded}"
+
+
 class TextToVSLVideoService:
     def __init__(self) -> None:
         self.dictionary = KaggleVSLDictionary()
@@ -202,14 +225,13 @@ class TextToVSLVideoService:
             raise UnknownLearningSign("Chưa có video khớp chính xác với ký hiệu này")
         clips = self.dictionary.resolve([entry["label"]])
         digest = hashlib.sha256(clips[0]["filename"].encode("utf-8")).hexdigest()[:20]
-        output = assemble_videos(clips, digest)
         return {
             "normalized_text": text,
             "labels": [entry["label"]],
             "unknown_words": [],
             "model": "dataset-exact",
             "clips": [{"label": entry["label"], "filename": clips[0]["filename"]}],
-            "video_url": f"/static/generated/{output.name}",
+            "video_url": assembled_video_url(clips, digest),
         }
 
     def translate(self, text: str) -> dict:
@@ -238,7 +260,6 @@ class TextToVSLVideoService:
         digest = hashlib.sha256(
             "\0".join(item["filename"] for item in clips).encode("utf-8")
         ).hexdigest()[:20]
-        output = assemble_videos(clips, digest)
         labels = normalized.pop("units")
         return {
             **normalized,
@@ -246,7 +267,7 @@ class TextToVSLVideoService:
             "clips": [
                 {"label": item["label"], "filename": item["filename"]} for item in clips
             ],
-            "video_url": f"/static/generated/{output.name}",
+            "video_url": assembled_video_url(clips, digest),
         }
 
 

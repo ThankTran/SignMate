@@ -1,10 +1,12 @@
 package com.signmate.config;
 
+import com.signmate.api.AiGatewayController;
 import java.util.Arrays;
 import java.util.List;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpMethod;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.oauth2.jwt.*;
@@ -57,6 +59,8 @@ public class SecurityConfig {
                         "/api/auth/login"
                     )
                     .permitAll()
+                    .requestMatchers(HttpMethod.GET, AiGatewayController.PUBLIC_READS).permitAll()
+                    .requestMatchers(HttpMethod.HEAD, AiGatewayController.PUBLIC_READS).permitAll()
                     .anyRequest()
                     .authenticated()
             )

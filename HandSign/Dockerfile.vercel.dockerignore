@@ -1,0 +1,15 @@
+**
+!requirements.txt
+!*.py
+!*.task
+!sign_eval/
+!sign_eval/**
+!sample_videos/
+!sample_videos/**
+!artifacts/
+!artifacts/label_calibration.json
+!artifacts/reference_landmarks.npz
+!artifacts/sign_requirements.json
+!scripts/
+!scripts/download_model.py
+**/__pycache__

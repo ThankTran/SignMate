@@ -1,0 +1,71 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "services": {
+    "frontend": {
+      "root": "frontend",
+      "framework": "vite",
+      "buildCommand": "VITE_API_BASE_URL=/ VITE_USE_MOCK=false VITE_DEMO=false VITE_VIDEO_CALL_MODE=real VITE_AI_GATEWAY=true VITE_MEDIA_UPLOAD_MIB=4 npm run build",
+      "rewrites": [
+        {
+          "source": "/((?!assets/|videos/|.*\\.[^/]+$).*)",
+          "destination": "/index.html"
+        }
+      ]
+    },
+    "backend": {
+      "root": "backend",
+      "runtime": "container",
+      "entrypoint": "Dockerfile",
+      "bindings": [
+        {
+          "type": "service",
+          "service": "handsign",
+          "format": "url",
+          "env": "HANDSIGN_API_URL"
+        },
+        {
+          "type": "service",
+          "service": "fast-api-trans-vsl",
+          "format": "url",
+          "env": "VSL_API_URL"
+        }
+      ]
+    },
+    "handsign": {
+      "root": "HandSign",
+      "runtime": "container",
+      "entrypoint": "Dockerfile.vercel"
+    },
+    "fast-api-trans-vsl": {
+      "root": ".",
+      "runtime": "container",
+      "entrypoint": "fast-api-trans-vsl/Dockerfile.vercel"
+    }
+  },
+  "rewrites": [
+    {
+      "source": "/api/(.*)",
+      "destination": {
+        "service": "backend"
+      }
+    },
+    {
+      "source": "/handsign/(.*)",
+      "destination": {
+        "service": "backend"
+      }
+    },
+    {
+      "source": "/vsl/(.*)",
+      "destination": {
+        "service": "backend"
+      }
+    },
+    {
+      "source": "/(.*)",
+      "destination": {
+        "service": "frontend"
+      }
+    }
+  ]
+}

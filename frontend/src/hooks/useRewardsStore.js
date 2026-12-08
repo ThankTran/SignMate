@@ -1,5 +1,6 @@
 import { useCallback, useState } from "react";
 import { api } from "../services/api";
+import { assertMediaUploadSize } from "../services/aiGateway";
 import { useApiResource } from "./useApiResource";
 import { useAuth } from "./useAuth";
 
@@ -45,6 +46,7 @@ export function useRewardsStore(enabled = true) {
     equip: (item) => mutate("/equip", { sku: item.id }),
     consumeTicket: (id) => mutate("/demo-use-ticket", { sku: id }),
     grade: async (label, video, signal) => {
+      assertMediaUploadSize(video);
       const form = new FormData();
       form.append("label", label);
       form.append("video", video, video.type.includes("mp4") ? "attempt.mp4" : "attempt.webm");

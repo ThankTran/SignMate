@@ -1,0 +1,16 @@
+FROM python:3.11-slim-bookworm
+ENV PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1
+RUN apt-get update && apt-get install -y --no-install-recommends build-essential libgl1 libglib2.0-0 libgles2 libegl1 ffmpeg \
+    && rm -rf /var/lib/apt/lists/*
+RUN pip install --no-cache-dir --index-url https://download.pytorch.org/whl/cpu 'torch>=2.6,<3' 'torchvision>=0.21,<1'
+WORKDIR /app/HandSign
+COPY requirements.txt ./
+RUN pip install --no-cache-dir -r requirements.txt
+COPY api.py recognizer.py record.py evaluate.py dtw.py hand_landmarker.task face_landmarker.task pose_landmarker_lite.task ./
+COPY sign_eval/ ./sign_eval/
+COPY sample_videos/ ./sample_videos/
+COPY artifacts/label_calibration.json artifacts/reference_landmarks.npz artifacts/sign_requirements.json ./artifacts/
+COPY scripts/download_model.py ./scripts/
+RUN python scripts/download_model.py
+ENV HANDSIGN_SAMPLE_CACHE_DIR=/tmp/handsign-samples
+CMD ["sh", "-c", "exec python -m uvicorn api:app --host 0.0.0.0 --port \"${PORT:-80}\""]

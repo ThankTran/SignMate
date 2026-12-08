@@ -127,6 +127,38 @@ $config.volumes.'signmate-db'.name
 
 Hai dòng kết quả cần cùng là `signmate-shared_signmate-db`. Trên máy khác, dữ liệu cũ chỉ có thể dùng chung qua máy chủ hiện tại hoặc bằng cách khôi phục bản sao lưu. Giữ các file cấu hình có mật khẩu, database, trọng số model và bộ video tải về ngoài Git.
 
+## Triển khai Vercel
+
+1. Tạo một PostgreSQL trống dành riêng cho SignMate. Nếu dùng chung bản Preview với nhóm, tạo một database Preview riêng. Flyway tạo cấu trúc và nạp dữ liệu học có sẵn khi backend khởi động.
+2. Import repo GitHub vào **một** project Vercel. Đặt Root Directory ở gốc repo để Vercel đọc [vercel.json](vercel.json).
+3. Thêm các biến sau trong **Settings → Environment Variables**, rồi tạo Preview Deployment.
+
+| Biến | Giá trị |
+| --- | --- |
+| `SPRING_PROFILES_ACTIVE` | `prod,vercel` |
+| `PORT` | `8080` |
+| `DATABASE_URL` | `jdbc:postgresql://HOST:5432/DATABASE?sslmode=require` |
+| `DATABASE_USERNAME` | User của database mới |
+| `DATABASE_PASSWORD` | Mật khẩu của database mới |
+| `CORS_ALLOWED_ORIGINS` | URL HTTPS của site, ví dụ `https://signmate.example.com` |
+
+Vercel cấp `HANDSIGN_API_URL` và `VSL_API_URL` cho Spring Boot qua service bindings. Trình duyệt gọi `/api/*`, `/handsign/*` và `/vsl/*` trên cùng domain. Các lệnh gửi dữ liệu đến AI yêu cầu đăng nhập.
+
+Để kiểm tra routing trên máy bằng Vercel CLI, bật Docker Desktop và chạy từ gốc repo. Các giá trị sau dùng database H2 cục bộ cho lần thử.
+
+```powershell
+$env:SPRING_PROFILES_ACTIVE = "local,vercel"
+$env:SPRING_DATASOURCE_URL = "jdbc:h2:mem:signmate;MODE=PostgreSQL;DATABASE_TO_LOWER=TRUE;DEFAULT_NULL_ORDERING=HIGH;DB_CLOSE_DELAY=-1"
+$env:VITE_AI_GATEWAY = "true"
+$env:VITE_MEDIA_UPLOAD_MIB = "4"
+$env:VITE_API_BASE_URL = "/"
+npx vercel@latest dev --local
+```
+
+Nếu Windows báo `EPERM` khi Vercel CLI tạo symlink, dùng Preview Deployment để kiểm tra routing hoặc chạy CLI trong môi trường Linux có Docker.
+
+Sau khi lên Preview, thử tải trực tiếp một trang con, mở `/vsl/health`, đăng ký tài khoản, chấm một clip và dịch một câu ngắn. Bản Vercel nhận tệp tối đa 4 MB, giới hạn video ghép ở 3 MiB trước khi mã hóa và dùng bộ clip có trong repo. Dùng Docker Compose cho clip lớn và kho video đầy đủ.
+
 ## Giấy phép
 
 Mã nguồn SignMate do chủ sở hữu phát hành được cấp phép theo [MIT](LICENSE).

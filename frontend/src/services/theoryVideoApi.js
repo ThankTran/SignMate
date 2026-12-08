@@ -1,3 +1,5 @@
+import { aiGatewayHeaders, isInlineVslVideo } from "./aiGateway";
+
 const DEFAULT_BASE = "/vsl";
 
 export class TheoryVideoError extends Error {
@@ -9,6 +11,7 @@ export class TheoryVideoError extends Error {
 }
 
 export function videoUrlFromResponse(path, base) {
+  if (isInlineVslVideo(path)) return path;
   // Only accept media served by the translation service; never forward auth tokens.
   if (typeof path !== "string" || !/^\/static\/generated\/[a-zA-Z0-9_-]+\.mp4$/.test(path)) {
     throw new TheoryVideoError("Máy chủ trả về đường dẫn video không hợp lệ.");
@@ -29,7 +32,7 @@ export function createTheoryVideoApi({ base = DEFAULT_BASE, fetcher = fetch } = 
         response = await fetcher(`${root}/api/v1/translate/text-to-vsl-video`, {
           method: "POST",
           credentials: "omit",
-          headers: { "Content-Type": "application/json" },
+          headers: { "Content-Type": "application/json", ...aiGatewayHeaders(root, "POST") },
           body: JSON.stringify({ text, exact: true }),
           signal: signal
             ? AbortSignal.any([signal, AbortSignal.timeout(200000)])

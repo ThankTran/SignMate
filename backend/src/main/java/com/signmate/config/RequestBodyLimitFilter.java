@@ -2,6 +2,7 @@ package com.signmate.config;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.signmate.api.ErrorBody;
+import com.signmate.api.AiGatewayController;
 import jakarta.servlet.*;
 import jakarta.servlet.http.*;
 import java.io.*;
@@ -43,9 +44,9 @@ public class RequestBodyLimitFilter extends OncePerRequestFilter {
         }
 
         String contentType = request.getContentType();
+        String path = request.getServletPath().isEmpty() ? request.getRequestURI() : request.getServletPath();
         if ("POST".equals(request.getMethod()) &&
-            "/api/v1/store/practice".equals(request.getServletPath().isEmpty()
-                ? request.getRequestURI() : request.getServletPath()) &&
+            ("/api/v1/store/practice".equals(path) || AiGatewayController.MULTIPART_ROUTES.contains(path)) &&
             contentType != null &&
             contentType.split(";", 2)[0].trim().equalsIgnoreCase("multipart/form-data")) {
             // The servlet multipart parser needs the original stream and applies its own file/request limits.

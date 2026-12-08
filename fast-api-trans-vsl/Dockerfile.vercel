@@ -1,0 +1,24 @@
+FROM python:3.11-slim-bookworm
+ENV PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1
+RUN apt-get update && apt-get install -y --no-install-recommends build-essential libgl1 libglib2.0-0 libgles2 libegl1 ffmpeg \
+    && rm -rf /var/lib/apt/lists/*
+RUN pip install --no-cache-dir --index-url https://download.pytorch.org/whl/cpu 'torch>=2.6,<3' 'torchvision>=0.21,<1'
+WORKDIR /app
+COPY HandSign/requirements.txt /tmp/handsign.txt
+COPY fast-api-trans-vsl/requirements.txt /tmp/vsl.txt
+RUN pip install --no-cache-dir -r /tmp/handsign.txt -r /tmp/vsl.txt
+COPY HandSign/recognizer.py HandSign/dtw.py HandSign/hand_landmarker.task HandSign/face_landmarker.task HandSign/pose_landmarker_lite.task ./HandSign/
+COPY HandSign/sign_eval/ ./HandSign/sign_eval/
+COPY HandSign/sample_videos/ ./HandSign/sample_videos/
+COPY HandSign/artifacts/label_calibration.json HandSign/artifacts/reference_landmarks.npz HandSign/artifacts/sign_requirements.json ./HandSign/artifacts/
+COPY HandSign/scripts/download_model.py ./HandSign/scripts/
+RUN python HandSign/scripts/download_model.py
+ENV HF_HOME=/opt/huggingface
+RUN python -c "from huggingface_hub import snapshot_download; snapshot_download('openai/whisper-small', allow_patterns=['*.json', 'merges.txt', 'model.safetensors'])"
+COPY fast-api-trans-vsl/app/ ./fast-api-trans-vsl/app/
+COPY fast-api-trans-vsl/static/index.html ./fast-api-trans-vsl/static/
+COPY fast-api-trans-vsl/data/kaggle_metadata/labels.csv ./fast-api-trans-vsl/data/kaggle_metadata/
+COPY frontend/public/videos/vsl/ ./frontend/public/videos/vsl/
+WORKDIR /app/fast-api-trans-vsl
+ENV VSL_MODEL_PATH=/app/HandSign/artifacts/recognition_model SIGNMATE_INLINE_VSL_VIDEO=1
+CMD ["sh", "-c", "exec python -m uvicorn app.main:app --host 0.0.0.0 --port \"${PORT:-80}\""]

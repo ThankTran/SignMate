@@ -1,10 +1,15 @@
+import { aiGatewayHeaders, assertMediaUploadSize } from "./aiGateway";
+
 const BASE = (import.meta.env.VITE_HANDSIGN_API_URL || "/handsign").replace(/\/$/, "");
 
 async function request(path, options) {
   let response;
 
   try {
-    response = await fetch(`${BASE}${path}`, options);
+    response = await fetch(`${BASE}${path}`, {
+      ...options,
+      headers: { ...options?.headers, ...aiGatewayHeaders(BASE, options?.method) },
+    });
   } catch {
     throw new Error("Không thể kết nối HandSign. Hãy kiểm tra dịch vụ AI và thử lại.");
   }
@@ -44,6 +49,7 @@ export const handSign = {
   },
   sample: (label) => `${BASE}/samples/${encodeURIComponent(label)}?format=webm`,
   evaluate: (label, video, signal) => {
+    assertMediaUploadSize(video);
     const data = new FormData();
 
     data.append("label", label);

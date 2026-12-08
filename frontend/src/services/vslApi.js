@@ -3,6 +3,8 @@
  * Integrated with fast-api-trans-vsl service
  */
 
+import { aiGatewayHeaders, assertMediaUploadSize, isInlineVslVideo } from "./aiGateway";
+
 const DEFAULT_BASE = "/vsl";
 
 export class VslApiError extends Error {
@@ -20,6 +22,7 @@ export class VslApiError extends Error {
  */
 export function resolveMediaUrl(path, base = DEFAULT_BASE) {
   if (!path || typeof path !== "string") return "";
+  if (isInlineVslVideo(path)) return path;
   if (/^https?:\/\//i.test(path)) {
     // Only accept absolute URLs if they point to the configured origin
     return path;
@@ -42,6 +45,7 @@ export function createVslApi({
       response = await fetcher(url, {
         ...options,
         credentials: "omit",
+        headers: { ...options.headers, ...aiGatewayHeaders(root, options.method) },
       });
     } catch (err) {
       if (err.name === "AbortError" || options.signal?.aborted) {
@@ -161,6 +165,7 @@ export function createVslApi({
       if (!file) {
         throw new VslApiError("Vui lòng chọn video để nhận diện.", 422);
       }
+      assertMediaUploadSize(file);
       const formData = new FormData();
       formData.append("file", file, file.name || "gesture.mp4");
       formData.append("expected_signs", String(expectedSigns));

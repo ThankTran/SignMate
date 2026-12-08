@@ -18,7 +18,7 @@ from app.ollama_normalizer import OllamaCloudError, normalized_key
 from app.recognizer import RecognizerUnavailable, VideoDecodeError, clean_label, recognizer
 from app.speech_recognizer import AudioDecodeError, SpeechRecognizerUnavailable, speech_recognizer
 from app.text_to_vsl_video import (
-    FRONTEND_DATA_DIR, FULL_DATA_DIR, DatasetUnavailable, UnknownLearningSign, VideoAssemblyError, text_to_vsl_video_service, assemble_videos,
+    FRONTEND_DATA_DIR, FULL_DATA_DIR, DatasetUnavailable, UnknownLearningSign, VideoAssemblyError, VideoTooLarge, text_to_vsl_video_service, assemble_videos,
 )
 from app.video_to_text import NoSignsRecognized, video_to_text_service
 
@@ -426,6 +426,8 @@ def translate_text_to_vsl_video(payload: TextToVSLVideoRequest) -> TextToVSLVide
         raise HTTPException(status_code=502, detail=str(exc)) from exc
     except DatasetUnavailable as exc:
         raise HTTPException(status_code=503, detail=str(exc)) from exc
+    except VideoTooLarge as exc:
+        raise HTTPException(status_code=413, detail=str(exc)) from exc
     except VideoAssemblyError as exc:
         raise HTTPException(status_code=500, detail=str(exc)) from exc
 
@@ -459,6 +461,8 @@ async def translate_speech_to_vsl_video(
         raise HTTPException(status_code=502, detail=str(exc)) from exc
     except DatasetUnavailable as exc:
         raise HTTPException(status_code=503, detail=str(exc)) from exc
+    except VideoTooLarge as exc:
+        raise HTTPException(status_code=413, detail=str(exc)) from exc
     except VideoAssemblyError as exc:
         raise HTTPException(status_code=500, detail=str(exc)) from exc
 

@@ -7,6 +7,7 @@ docker-compose.override.yml
 *.safetensors
 *.pth
 node_modules/
+.vercel/
 target/
 .venv*/
 __pycache__/

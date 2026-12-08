@@ -91,7 +91,8 @@ def sample(label: str):
 def browser_sample(source: Path) -> Path:
     import cv2
     import math
-    cache = source.parent.parent / "artifacts" / "browser_samples"
+    cache_dir = os.getenv("HANDSIGN_SAMPLE_CACHE_DIR")
+    cache = Path(cache_dir) if cache_dir else source.parent.parent / "artifacts" / "browser_samples"
     cache.mkdir(parents=True, exist_ok=True)
     output = cache / (source.stem + ".webm")
     if output.is_file() and output.stat().st_mtime >= source.stat().st_mtime:
