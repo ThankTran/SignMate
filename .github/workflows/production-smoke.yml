@@ -1,7 +1,8 @@
 name: SignMate Production smoke
 
 on:
-  deployment_status:
+  repository_dispatch:
+    types: [vercel.deployment.promoted]
   workflow_dispatch:
 
 permissions: {}
@@ -11,8 +12,8 @@ jobs:
     name: Production smoke
     if: >-
       ${{ github.event_name == 'workflow_dispatch' ||
-          (github.event.deployment_status.state == 'success' &&
-           github.event.deployment.environment == 'Production') }}
+          (github.event.client_payload.project.name == 'signmate' &&
+           github.event.client_payload.environment == 'production') }}
     runs-on: ubuntu-latest
     timeout-minutes: 6
     env:
