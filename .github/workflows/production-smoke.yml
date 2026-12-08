@@ -1,0 +1,37 @@
+name: SignMate Production smoke
+
+on:
+  repository_dispatch:
+    types: [vercel.deployment.promoted]
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  smoke:
+    name: Production smoke
+    if: >-
+      ${{ github.event_name == 'workflow_dispatch' ||
+          (github.event.client_payload.project.name == 'signmate' &&
+           github.event.client_payload.environment == 'production') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    env:
+      SIGNMATE_URL: https://signmate-ten.vercel.app
+    steps:
+      - name: Check frontend
+        run: curl --fail --silent --show-error --retry 4 --max-time 65 --output /dev/null "$SIGNMATE_URL/"
+      - name: Check Spring Boot authentication
+        shell: bash
+        run: |
+          response="$(mktemp)"
+          status="$(curl --silent --show-error --retry 4 --max-time 65 --output "$response" --write-out '%{http_code}' "$SIGNMATE_URL/api/v1/store")"
+          test "$status" = 401
+          jq -e '.code == "UNAUTHORIZED"' "$response" > /dev/null
+      - name: Check VSL and HandSign
+        shell: bash
+        run: |
+          curl --fail --silent --show-error --retry 4 --max-time 65 "$SIGNMATE_URL/vsl/health" |
+            jq -e '.status == "ok"' > /dev/null
+          curl --fail --silent --show-error --retry 4 --max-time 65 "$SIGNMATE_URL/handsign/lessons" |
+            jq -e 'type == "array" and length > 0' > /dev/null
