@@ -1,5 +1,6 @@
 package com.signmate.api;
 
+import com.signmate.service.AiServiceHttp;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.signmate.service.StoreService;
 import jakarta.validation.Valid;
@@ -8,7 +9,6 @@ import java.time.Duration;
 import java.util.UUID;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.*;
-import org.springframework.http.client.SimpleClientHttpRequestFactory;
 import org.springframework.util.LinkedMultiValueMap;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.client.*;
@@ -22,9 +22,7 @@ public class StoreController {
 
     public StoreController(StoreService store, @Value("${app.store.grader-url:http://127.0.0.1:8002}") String graderUrl) {
         this.store = store;
-        var factory = new SimpleClientHttpRequestFactory();
-        factory.setConnectTimeout(Duration.ofSeconds(4));
-        factory.setReadTimeout(Duration.ofSeconds(120));
+        var factory = AiServiceHttp.requestFactory(Duration.ofSeconds(4), Duration.ofSeconds(120));
         grader = RestClient.builder().baseUrl(graderUrl).requestFactory(factory).build();
     }
 
