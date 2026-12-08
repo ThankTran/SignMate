@@ -159,6 +159,12 @@ Nếu Windows báo `EPERM` khi Vercel CLI tạo symlink, dùng Preview Deploymen
 
 Sau khi lên Preview, thử tải trực tiếp một trang con, mở `/vsl/health`, đăng ký tài khoản, chấm một clip và dịch một câu ngắn. Bản Vercel nhận tệp tối đa 4 MB, giới hạn video ghép ở 3 MiB trước khi mã hóa và dùng bộ clip có trong repo. Dùng Docker Compose cho clip lớn và kho video đầy đủ.
 
+## CI/CD
+
+- GitHub Actions build frontend bằng cấu hình Vercel, chạy Maven `verify` và chạy kiểm thử HandSign/VSL trên CPU khi có push hoặc pull request vào `main`.
+- Vercel tiếp tục deploy tự động từ `main`. Sau khi Vercel báo deploy Production thành công, workflow **SignMate Production smoke** kiểm tra trang chủ, xác thực Spring Boot, VSL và HandSign trên domain công khai. Có thể chạy lại từ **GitHub → Actions → SignMate Production smoke → Run workflow**.
+- Để chặn phát hành khi CI lỗi, chọn ba check của **SignMate CI** trong **Vercel → Settings → Deployment Checks** sau khi GitHub đã ghi nhận lần chạy đầu. **Production smoke** chạy sau deploy và báo lỗi API.
+
 ## Giấy phép
 
 Mã nguồn SignMate do chủ sở hữu phát hành được cấp phép theo [MIT](LICENSE).
