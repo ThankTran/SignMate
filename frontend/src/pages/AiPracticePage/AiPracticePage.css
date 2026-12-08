@@ -221,8 +221,8 @@
   gap: var(--space-2);
 }
 .practice-controls button,
-.practice-actions button,
-.practice-error button {
+:where(.ai-practice) .practice-actions button,
+:where(.ai-practice) .practice-error button {
   min-height: 44px;
   border: 1px solid var(--color-neutral-200);
   border-radius: 10px;
@@ -237,7 +237,7 @@
   color: white;
   border-color: transparent !important;
 }
-.practice-result {
+:where(.ai-practice) .practice-result {
   padding: var(--space-5);
   background: var(--color-neutral-100);
   border-radius: 18px;
@@ -245,26 +245,26 @@
 .practice-result--passed {
   background: var(--color-purple-50);
 }
-.practice-result h2 {
+:where(.ai-practice) .practice-result h2 {
   font-size: var(--text-xl);
   margin: var(--space-2) 0;
   line-height: 1.25;
 }
-.practice-result p {
+:where(.ai-practice) .practice-result p {
   font-size: var(--text-sm);
   line-height: 1.6;
   margin: var(--space-3) 0;
 }
-.practice-actions {
+:where(.ai-practice) .practice-actions {
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-2);
   margin-top: var(--space-4);
 }
-.practice-actions button {
+:where(.ai-practice) .practice-actions button {
   flex: 1;
 }
-.practice-error {
+:where(.ai-practice) .practice-error {
   padding: var(--space-3);
   border-radius: 12px;
   background: var(--color-neutral-100);

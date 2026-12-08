@@ -83,6 +83,107 @@ class ApiIntegrationTest {
     }
 
     @Test
+    void matchingScoresFirstTryAndRetriesWithoutCountingAnAnswerTwice() throws Exception {
+        String root = "/api/practice/games";
+        String player = "practice-matching";
+        UUID sessionId = UUID.randomUUID();
+        String path = root + "/sessions/" + sessionId;
+        var start = Map.of("requestId", sessionId, "game", "MATCHING", "rounds", 10);
+        JsonNode first = body(send(player, post(root + "/sessions"), start)).path("round");
+        assertThat(first.path("items").size()).isEqualTo(5);
+        assertThat(first.path("options").size()).isEqualTo(5);
+        assertThat(first.path("items").get(0).has("term")).isFalse();
+        assertThat(first.path("items").get(0).has("correctId")).isFalse();
+        assertThat(body(send(player, post(root + "/sessions"), start)).path("round")).isEqualTo(first);
+        send("practice-other", get(path), null).andExpect(status().isNotFound());
+        send(player, post(path + "/complete"), null).andExpect(status().isConflict());
+
+        JsonNode plan = json.readTree(em.find(GamePracticeSession.class, sessionId).planJson).path("rounds");
+        JsonNode item = plan.get(0).path("items").get(0);
+        JsonNode wrongOption = java.util.stream.StreamSupport.stream(first.path("options").spliterator(), false)
+            .filter(option -> !option.path("id").equals(item.path("correctId"))).findFirst().orElseThrow();
+        var wrong = Map.of("requestId", UUID.randomUUID(), "questionId", item.path("id"), "optionId", wrongOption.path("id"));
+        send(player, post(path + "/answer"), wrong)
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.feedback.correct").value(false))
+            .andExpect(jsonPath("$.feedback.correctOptionId").doesNotExist())
+            .andExpect(jsonPath("$.session.summary.completedRounds").value(0));
+        send(player, post(path + "/answer"), wrong)
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.session.summary.wrongAttempts").value(1));
+
+        Set<String> signs = new HashSet<>();
+        for (JsonNode round : plan) {
+            for (JsonNode pair : round.path("items")) {
+                signs.add(pair.path("sign").path("term").asText());
+                var match = Map.of("requestId", UUID.randomUUID(),
+                    "questionId", pair.path("id"), "optionId", pair.path("correctId"));
+                send(player, post(path + "/answer"), match)
+                    .andExpect(status().isOk()).andExpect(jsonPath("$.feedback.correct").value(true));
+                if (pair.equals(item)) {
+                    send(player, post(path + "/answer"), Map.of("requestId", UUID.randomUUID(),
+                        "questionId", pair.path("id"), "optionId", pair.path("correctId")))
+                        .andExpect(status().isConflict());
+                }
+            }
+        }
+        assertThat(signs).hasSize(10);
+        var result = body(send(player, post(path + "/complete"), null));
+        assertThat(result.at("/summary/firstTryCorrect").asInt()).isEqualTo(9);
+        assertThat(result.at("/summary/firstTryWrong").asInt()).isEqualTo(1);
+        assertThat(result.at("/summary/wrongAttempts").asInt()).isEqualTo(1);
+        assertThat(result.at("/summary/accuracy").asDouble()).isEqualTo(90);
+        assertThat(result.path("review").size()).isEqualTo(1);
+        assertThat(body(send(player, post(path + "/complete"), null))).isEqualTo(result);
+        assertThat(body(send(player, get(path + "/result"), null))).isEqualTo(result);
+        assertThat(body(send(player, get(root + "/history?game=MATCHING"), null)).size()).isEqualTo(1);
+    }
+
+    @Test
+    void practiceQuizzesHideAnswersAndExcludeAbandonedSessions() throws Exception {
+        String root = "/api/practice/games";
+        String player = "practice-quizzes";
+        mvc.perform(get(root)).andExpect(status().isUnauthorized());
+        var catalog = body(send(player, get(root), null));
+        assertThat(catalog.size()).isEqualTo(4);
+        catalog.forEach(game -> assertThat(game.path("availableRounds").toString()).isEqualTo("[5,10,15,20]"));
+
+        for (String game : List.of("CONTEXT", "GUESS_MEANING", "FIND_SIGN")) {
+            UUID sessionId = UUID.randomUUID();
+            String path = root + "/sessions/" + sessionId;
+            var session = body(send(player, post(root + "/sessions"),
+                Map.of("requestId", sessionId, "game", game, "rounds", 20)));
+            JsonNode round = session.path("round");
+            JsonNode options = round.path("options");
+            assertThat(options.size()).isEqualTo(4);
+            boolean meaning = game.equals("GUESS_MEANING");
+            assertThat(round.at("/items/0/videoUrl").isTextual()).isEqualTo(meaning);
+            Set<String> distinctChoices = new HashSet<>();
+            options.forEach(option -> {
+                assertThat(option.path("term").isTextual()).isEqualTo(meaning);
+                assertThat(option.path("videoUrl").isTextual()).isEqualTo(!meaning);
+                distinctChoices.add(option.path(meaning ? "term" : "videoUrl").asText());
+            });
+            assertThat(distinctChoices).hasSize(4);
+            var answer = Map.of("requestId", UUID.randomUUID(), "questionId", round.at("/items/0/id"),
+                "optionId", options.get(0).path("id"));
+            send(player, post(path + "/answer"), answer)
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.feedback.revealedOptions.length()").value(4))
+                .andExpect(jsonPath("$.session.summary.completedRounds").value(1));
+            send(player, post(path + "/abandon"), null).andExpect(status().isNoContent());
+            send(player, post(path + "/complete"), null).andExpect(status().isConflict());
+        }
+        assertThat(body(send(player, get(root + "/history"), null)).isEmpty()).isTrue();
+
+        em.createQuery("update PracticeContextPrompt p set p.active=false").executeUpdate();
+        send(player, post(root + "/sessions"), Map.of("requestId", UUID.randomUUID(), "game", "CONTEXT", "rounds", 5))
+            .andExpect(status().isConflict())
+            .andExpect(jsonPath("$.code").value("PRACTICE_INSUFFICIENT_CONTENT"))
+            .andExpect(jsonPath("$.availableRounds").isEmpty());
+    }
+
+    @Test
     void storeRedemptionUsesServerPriceAndRetriesWithoutDoubleCharging() throws Exception {
         String path = "/api/v1/store";
         mvc.perform(get(path)).andExpect(status().isUnauthorized());

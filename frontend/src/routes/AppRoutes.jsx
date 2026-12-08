@@ -28,6 +28,7 @@ import QuizPage from "../pages/QuizPage/QuizPage";
 
 import QuizResultPage from "../pages/QuizResultPage/QuizResultPage";
 import AiPracticePage from "../pages/AiPracticePage/AiPracticePage";
+import PracticePage from "../pages/PracticePage/PracticePage";
 import LeaderboardPage from "../pages/LeaderboardPage/LeaderboardPage";
 import FriendListPage from "../pages/Friends/FriendListPage";
 import FriendRequestsPage from "../pages/Friends/FriendRequestsPage";
@@ -97,6 +98,7 @@ export default function AppRoutes() {
         <Route path="/learning-path/lesson/:lessonId" element={<LessonPage />} />
         <Route path="/learning-path/quiz/:quizId" element={<QuizPage />} />
         <Route path="/learning-path/quiz/:quizId/result" element={<QuizResultPage />} />
+        <Route path="/practice" element={<PracticePage />} />
         <Route path="/practice-ai" element={<AiPracticePage />} />
         <Route path="/shop" element={<RewardsShop />} />
         <Route path="/translate" element={<TranslatePage />} />
