@@ -52,3 +52,8 @@ Xem [README frontend](frontend/README.md) nếu Docker báo `exec format error`.
 Máy mới tạo cơ sở dữ liệu PostgreSQL riêng. Để dùng lại dữ liệu DEMO đã có,
 khôi phục từ bản sao lưu hoặc gắn đúng volume hiện có trên cùng máy chủ.
 Mật khẩu, bản sao cơ sở dữ liệu, trọng số model và bộ video tải đầy đủ được chuẩn bị riêng.
+
+## Giấy phép
+
+Mã nguồn SignMate do chủ sở hữu phát hành được cấp phép theo [MIT](LICENSE).
+Mã nguồn, mô hình, bộ dữ liệu và tài nguyên của bên thứ ba tuân theo điều khoản của nguồn tương ứng.
