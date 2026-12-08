@@ -40,6 +40,12 @@ export const sidebarItems = [
       },
 
       {
+        label: "Luyện tập",
+        icon: "learning",
+        path: "/practice",
+      },
+
+      {
         label: "Cửa hàng",
         icon: "shop",
         path: "/shop",

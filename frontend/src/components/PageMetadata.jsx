@@ -7,6 +7,7 @@ const titles = {
   "/register": "Đăng ký",
   "/dashboard": "Trang chủ",
   "/learning-path": "Lộ trình học",
+  "/practice": "Luyện tập",
   "/practice-ai": "Luyện tập với AI",
   "/shop": "Cửa hàng đổi điểm",
   "/translate": "Dịch ký hiệu VSL",
