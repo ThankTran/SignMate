@@ -47,7 +47,7 @@ Dùng `docker compose -p signmate stop` để dừng dịch vụ và giữ volum
 Mở PowerShell tại thư mục vừa clone:
 
 ```powershell
-cd .\AISC2026-SignMate_Backend
+cd .\backend
 java -version
 javac -version
 Get-Service *postgres*
@@ -328,7 +328,7 @@ Docker daemon, mở Docker Desktop và đợi Engine sẵn sàng.
 #### Bước 2 — Tạo cấu hình trong thư mục backend
 
 ```powershell
-cd .\AISC2026-SignMate_Backend
+cd .\backend
 if (-not (Test-Path .env)) { Copy-Item .env.example .env }
 notepad .env
 ```

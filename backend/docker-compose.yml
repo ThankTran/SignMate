@@ -28,7 +28,7 @@ services:
       db:
         condition: service_healthy
   frontend:
-    build: ../AISC2026-SignMate_Frontend
+    build: ../frontend
     ports:
       - "${SIGNMATE_WEB_PORT:-3080}:80"
     depends_on:
@@ -73,7 +73,7 @@ services:
       - ../HandSign/artifacts/recognition_model:/models/videomae:ro
       - ../fast-api-trans-vsl/data/kaggle_dataset:/app/fast-api-trans-vsl/data/kaggle_dataset:ro
       - ../fast-api-trans-vsl/data/kaggle_metadata:/app/fast-api-trans-vsl/data/kaggle_metadata:ro
-      - ../AISC2026-SignMate_Frontend/public/videos/vsl:/app/AISC2026-SignMate_Frontend/public/videos/vsl:ro
+      - ../frontend/public/videos/vsl:/app/frontend/public/videos/vsl:ro
       - signmate-model-cache:/model-cache
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8003/health', timeout=3)"]

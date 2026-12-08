@@ -4,8 +4,8 @@
 
 | Thư mục | Thành phần |
 | --- | --- |
-| `AISC2026-SignMate_Frontend` | Giao diện React và Nginx |
-| `AISC2026-SignMate_Backend` | Spring Boot, PostgreSQL và Docker Compose |
+| `frontend` | Giao diện React và Nginx |
+| `backend` | Spring Boot, PostgreSQL và Docker Compose |
 | `HandSign` | API chấm động tác qua camera |
 | `fast-api-trans-vsl` | API dịch ký hiệu và tra cứu từ vựng |
 
@@ -14,7 +14,7 @@
 Mở Docker Desktop ở chế độ Linux containers. Từ thư mục gốc, sao chép mẫu cấu hình rồi đặt `DATABASE_PASSWORD` trong file mới:
 
 ```powershell
-Copy-Item .\AISC2026-SignMate_Backend\.env.example .\AISC2026-SignMate_Backend\.env
+Copy-Item .\backend\.env.example .\backend\.env
 ```
 
 Tải model HandSign một lần với Python 3.10–3.12:
@@ -37,7 +37,7 @@ Pop-Location
 
 ## Chạy bằng Docker
 
-Các lệnh dưới đây chạy trong thư mục `AISC2026-SignMate_Backend`.
+Các lệnh dưới đây chạy trong thư mục `backend`.
 
 ```powershell
 docker compose -p signmate up -d --build
@@ -47,7 +47,7 @@ Mở [SignMate](http://localhost:3080). Sau lần build đầu, dùng `docker co
 để chạy lại hoặc `docker compose -p signmate stop` để dừng.
 
 Khi chỉ sửa giao diện, chạy `docker compose -p signmate up -d --build --no-deps frontend`.
-Xem [README frontend](AISC2026-SignMate_Frontend/README.md) nếu Docker báo `exec format error`.
+Xem [README frontend](frontend/README.md) nếu Docker báo `exec format error`.
 
 Máy mới tạo cơ sở dữ liệu PostgreSQL riêng. Để dùng lại dữ liệu DEMO đã có,
 khôi phục từ bản sao lưu hoặc gắn đúng volume hiện có trên cùng máy chủ.

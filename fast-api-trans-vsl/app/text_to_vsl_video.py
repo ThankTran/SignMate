@@ -13,7 +13,7 @@ from app.ollama_normalizer import OllamaCloudError, normalized_key, ollama_norma
 BASE_DIR = Path(__file__).resolve().parent.parent
 LABELS_FILE = BASE_DIR / "data" / "kaggle_metadata" / "labels.csv"
 FULL_DATA_DIR = BASE_DIR / "data" / "kaggle_dataset" / "videos"
-FRONTEND_DATA_DIR = BASE_DIR.parent / "AISC2026-SignMate_Frontend" / "public" / "videos" / "vsl"
+FRONTEND_DATA_DIR = BASE_DIR.parent / "frontend" / "public" / "videos" / "vsl"
 GENERATED_DIR = BASE_DIR / "static" / "generated"
 
 

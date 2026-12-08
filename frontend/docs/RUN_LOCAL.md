@@ -8,7 +8,7 @@ và migration V12/V13. Chỉ refresh trình duyệt không cập nhật được
 ## 1. Backend PostgreSQL
 
 ```powershell
-cd D:\AISC2026\DEMO\AISC2026-SignMate_Backend
+cd D:\AISC2026\SignMate\backend
 .\run-postgres.ps1 -Offline
 ```
 
@@ -41,7 +41,7 @@ VITE_DEMO=false
 ```
 
 ```powershell
-cd D:\AISC2026\DEMO\AISC2026-SignMate_Frontend
+cd D:\AISC2026\SignMate\frontend
 npm run dev -- --host localhost --port 5173 --strictPort
 ```
 
