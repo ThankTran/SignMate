@@ -1,0 +1,122 @@
+package com.signmate;
+
+import static org.mockito.ArgumentMatchers.*;
+import static org.mockito.Mockito.*;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.jwt;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
+
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.signmate.service.HandSignGrader;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.mock.web.MockMultipartFile;
+import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
+import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
+
+@SpringBootTest(properties = "OLLAMA_API_KEY=")
+@AutoConfigureMockMvc
+@ActiveProfiles("test")
+@Transactional
+class AiPracticeExamTest {
+    private static final String PATH = "/api/v1/ai-practice";
+    private static final String OWNER = "ai-exam-test";
+    @Autowired MockMvc mvc;
+    @Autowired ObjectMapper json;
+    @MockitoBean HandSignGrader grader;
+
+    @Test
+    void reloadsExamAndChargesAValidClipExactlyOnce() throws Exception {
+        when(grader.labels()).thenReturn(List.of("Đi", "Học sinh", "Xin lỗi", "Ngoài giáo trình"));
+        var exam = send(post(PATH), Map.of("goal", "review"));
+        String id = exam.path("id").asText();
+        var questions = exam.path("questions");
+        org.assertj.core.api.Assertions.assertThat(questions).hasSize(3)
+            .allMatch(q -> List.of("Đi", "Học sinh", "Xin lỗi").contains(q.path("label").asText()));
+        String question = questions.get(0).path("id").asText();
+        String label = questions.get(0).path("label").asText();
+
+        when(grader.evaluate(eq(label), any())).thenReturn(
+            json.readTree("{\"status\":\"not_scored\",\"form\":{\"score\":null}}"),
+            json.readTree("{\"status\":\"correct\",\"form\":{\"score\":85}}")
+        );
+        submit(id, question, UUID.randomUUID()).andExpect(status().isOk())
+            .andExpect(jsonPath("$.store.wallet.free").value(2));
+        String next = PATH + "/" + id + "/advance";
+        mvc.perform(post(next).with(jwt().jwt(j -> j.subject(OWNER))).contentType("application/json")
+            .content(json.writeValueAsBytes(Map.of("questionId", question)))).andExpect(status().isConflict());
+
+        UUID receipt = UUID.randomUUID();
+        submit(id, question, receipt).andExpect(status().isOk()).andExpect(jsonPath("$.store.wallet.free").value(1));
+        submit(id, question, receipt).andExpect(status().isOk()).andExpect(jsonPath("$.store.wallet.free").value(1));
+        verify(grader, times(2)).evaluate(eq(label), any());
+        var stats = send(get(PATH), null).path("stats");
+        org.assertj.core.api.Assertions.assertThat(stats.path("averageScore").asDouble()).isEqualTo(85);
+        org.assertj.core.api.Assertions.assertThat(stats.path("attemptsUsed").asInt()).isEqualTo(1);
+        org.assertj.core.api.Assertions.assertThat(stats.path("rewardPoints").asInt()).isEqualTo(30);
+        var loaded = send(get(PATH), null);
+        org.assertj.core.api.Assertions.assertThat(loaded.path("questions").get(0).path("rewardPoints").asInt()).isEqualTo(30);
+        org.assertj.core.api.Assertions.assertThat(loaded.path("questions").get(0).path("result").path("status").asText())
+            .isEqualTo("correct");
+
+        send(post(next), Map.of("questionId", question));
+        org.assertj.core.api.Assertions.assertThat(send(get(PATH), null).path("currentQuestion").asInt()).isEqualTo(1);
+        String secondQuestion = questions.get(1).path("id").asText();
+        send(post(next), Map.of("questionId", secondQuestion, "skip", true));
+        var resumed = send(get(PATH), null);
+        org.assertj.core.api.Assertions.assertThat(resumed.path("currentQuestion").asInt()).isEqualTo(2);
+        org.assertj.core.api.Assertions.assertThat(resumed.path("questions").get(1).path("skipped").asBoolean()).isTrue();
+        org.assertj.core.api.Assertions.assertThat(resumed.path("questions").get(1).path("result").isNull()).isTrue();
+        mvc.perform(post(next).with(jwt().jwt(j -> j.subject("different-ai-exam-user")))
+            .contentType("application/json").content(json.writeValueAsBytes(Map.of("questionId", question))))
+            .andExpect(status().isConflict());
+
+        var overview = send(get(PATH + "/overview"), null);
+        org.assertj.core.api.Assertions.assertThat(overview.path("streakDays").asInt()).isEqualTo(1);
+        org.assertj.core.api.Assertions.assertThat(overview.path("averageScore").asDouble()).isEqualTo(85);
+        var recent = overview.path("recent");
+        org.assertj.core.api.Assertions.assertThat(recent).hasSize(1);
+        org.assertj.core.api.Assertions.assertThat(recent.get(0).path("score").asDouble()).isEqualTo(85);
+        org.assertj.core.api.Assertions.assertThat(recent.get(0).path("scoredAt").asText()).isNotBlank();
+
+        send(post(next), Map.of("questionId", questions.get(2).path("id").asText(), "skip", true));
+        var retry = send(post(PATH), Map.of("goal", "review", "retryQuestion", question));
+        org.assertj.core.api.Assertions.assertThat(retry.path("id").asText()).isNotEqualTo(id);
+        org.assertj.core.api.Assertions.assertThat(retry.path("questions").get(0).path("label").asText()).isEqualTo(label);
+
+        String retryPath = PATH + "/" + retry.path("id").asText() + "/advance";
+        for (var item : retry.path("questions")) {
+            send(post(retryPath), Map.of("questionId", item.path("id").asText(), "skip", true));
+        }
+        var singleRetry = send(post(PATH), Map.of("goal", "retry", "retryQuestion", secondQuestion));
+        org.assertj.core.api.Assertions.assertThat(singleRetry.path("questions")).hasSize(1);
+        org.assertj.core.api.Assertions.assertThat(singleRetry.path("questions").get(0).path("label").asText())
+            .isEqualTo(questions.get(1).path("label").asText());
+        var finished = send(post(PATH + "/" + singleRetry.path("id").asText() + "/advance"),
+            Map.of("questionId", singleRetry.path("questions").get(0).path("id").asText(), "skip", true));
+        org.assertj.core.api.Assertions.assertThat(finished.path("currentQuestion").asInt()).isEqualTo(1);
+
+    }
+
+    private JsonNode send(MockHttpServletRequestBuilder request, Object body) throws Exception {
+        if (body != null) request.contentType("application/json").content(json.writeValueAsBytes(body));
+        return json.readTree(mvc.perform(request.with(jwt().jwt(j -> j.subject(OWNER))))
+            .andExpect(status().isOk()).andReturn().getResponse().getContentAsByteArray());
+    }
+
+    private org.springframework.test.web.servlet.ResultActions submit(String exam, String question, UUID request) throws Exception {
+        return mvc.perform(multipart("/api/v1/store/practice")
+            .file(new MockMultipartFile("video", "sample.webm", "video/webm", new byte[]{1, 2, 3}))
+            .param("examId", exam).param("questionId", question).param("requestId", request.toString())
+            .with(jwt().jwt(j -> j.subject(OWNER))));
+    }
+}

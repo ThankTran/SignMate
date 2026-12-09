@@ -60,6 +60,17 @@ Mở [localhost:3080](http://localhost:3080). Máy cùng mạng mở `http://<IP
 docker compose -p signmate stop
 ```
 
+## Sửa giao diện nhanh khi Docker đang chạy
+
+Giữ SignMate chạy trong Docker. Mở PowerShell tại thư mục `frontend`:
+
+```powershell
+npm ci
+npm run dev:docker
+```
+
+Chạy `npm ci` lần đầu hoặc khi `package-lock.json` thay đổi. Mở [localhost:5173](http://localhost:5173). Vite tự cập nhật giao diện khi lưu file và chuyển các yêu cầu API sang SignMate Docker ở cổng 3080. Nếu đã đổi cổng Docker, đặt `$env:SIGNMATE_WEB_PORT` theo cổng đó trước khi chạy Vite.
+
 ## 4. 📦 Build & preview
 
 Inside `frontend`, stop the dev server and run:

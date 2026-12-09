@@ -419,3 +419,185 @@
 .cam-viewport__video-element {
   object-fit: contain;
 }
+
+.cam-viewport__guide {
+  position: absolute;
+  inset: 12% 1rem 17%;
+  z-index: 10;
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 0.55rem;
+  pointer-events: none;
+  text-align: center;
+}
+.cam-viewport__guide p {
+  color: #fff;
+  background: #162721e6;
+  border-radius: 0.45rem;
+  padding: 0.25rem 0.55rem;
+  font-size: 0.85rem;
+  line-height: 1.4;
+}
+.cam-viewport__guide .practice-camera-cta {
+  pointer-events: auto;
+  min-height: 3.15rem;
+  width: auto;
+}
+.cam-viewport__outline {
+  position: relative;
+  width: clamp(9rem, 27vw, 14rem);
+  height: clamp(4.5rem, 13vw, 8.75rem);
+  color: #e1fff4;
+  opacity: 0.8;
+  filter: drop-shadow(0 1px 2px #172522);
+}
+.cam-viewport__outline span {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  border: 2px dashed currentColor;
+}
+.cam-viewport__outline span:first-child {
+  width: 32%;
+  height: 45%;
+  top: 0;
+  border-radius: 50%;
+}
+.cam-viewport__outline span:nth-child(2) {
+  width: 62%;
+  height: 46%;
+  bottom: 0;
+  border-radius: 42% 42% 13% 13%;
+}
+.cam-viewport__outline svg {
+  position: absolute;
+  bottom: 22%;
+}
+.cam-viewport__outline svg:nth-of-type(1) {
+  left: 0;
+  transform: rotate(-16deg);
+}
+.cam-viewport__outline svg:nth-of-type(2) {
+  right: 0;
+  transform: scaleX(-1) rotate(-16deg);
+}
+
+.cam-viewport {
+  background-color: #14251f;
+}
+.cam-viewport__video-bg {
+  background-image:
+    radial-gradient(circle, #72b79b55 1px, transparent 1.5px),
+    radial-gradient(ellipse at center, #1c362744, #101d18b0);
+  background-size:
+    20px 20px,
+    100% 100%;
+  pointer-events: none;
+}
+.cam-viewport--ready .cam-viewport__video-bg,
+.cam-viewport--adjust .cam-viewport__video-bg {
+  opacity: 0.38;
+}
+.cam-viewport__corners {
+  position: absolute;
+  inset: 13% 10%;
+  z-index: 3;
+  pointer-events: none;
+}
+.cam-viewport__corners i {
+  position: absolute;
+  width: 1.3rem;
+  height: 1.3rem;
+  color: #63d8af;
+  border: 2px solid;
+  filter: drop-shadow(0 0 4px #34d39965);
+}
+.cam-viewport__corners i:nth-child(1) {
+  left: 0;
+  top: 0;
+  border-right: 0;
+  border-bottom: 0;
+}
+.cam-viewport__corners i:nth-child(2) {
+  right: 0;
+  top: 0;
+  border-left: 0;
+  border-bottom: 0;
+}
+.cam-viewport__corners i:nth-child(3) {
+  left: 0;
+  bottom: 0;
+  border-right: 0;
+  border-top: 0;
+}
+.cam-viewport__corners i:nth-child(4) {
+  right: 0;
+  bottom: 0;
+  border-left: 0;
+  border-top: 0;
+}
+.cam-viewport__skeleton {
+  pointer-events: none;
+  z-index: 4;
+}
+.cam-viewport__skeleton polyline {
+  fill: none;
+  stroke: #34d399;
+  stroke-width: 0.005;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+.cam-viewport__skeleton circle {
+  fill: #34d399;
+  stroke: #122a23;
+  stroke-width: 0.002;
+}
+.cam-viewport
+  :is(
+    .cam-viewport__badge,
+    .cam-viewport__sign-info,
+    .cam-viewport__framing,
+    .cam-viewport__countdown-num
+  ) {
+  background: rgba(15, 23, 20, 0.76);
+  backdrop-filter: blur(12px);
+}
+.cam-viewport__capture {
+  position: absolute;
+  z-index: 17;
+  bottom: 0.7rem;
+  right: 0.75rem;
+}
+.cam-viewport__capture .practice-primary {
+  width: auto;
+}
+.cam-viewport__countdown-num {
+  display: grid;
+  place-items: center;
+  min-width: 1.6em;
+  min-height: 1.6em;
+  border: 2px solid #86e1c0;
+  border-radius: 50%;
+  animation: practice-countdown 0.75s ease-out both;
+}
+@keyframes practice-countdown {
+  from {
+    transform: scale(0.88);
+  }
+  60% {
+    transform: scale(1.06);
+  }
+  to {
+    transform: scale(1);
+  }
+}
+@media (max-width: 520px) {
+  .cam-viewport__capture {
+    right: 0.55rem;
+    bottom: 0.5rem;
+  }
+  .cam-viewport:has(.cam-viewport__capture) .cam-viewport__sign-info {
+    display: none;
+  }
+}
