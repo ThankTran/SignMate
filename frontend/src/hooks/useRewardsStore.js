@@ -45,6 +45,19 @@ export function useRewardsStore(enabled = true) {
       mutate("/redeem", { sku: item.id, expectedPrice: item.price, requestId }),
     equip: (item) => mutate("/equip", { sku: item.id }),
     consumeTicket: (id) => mutate("/demo-use-ticket", { sku: id }),
+    gradeExam: async (examId, questionId, clip, signal) => {
+      assertMediaUploadSize(clip.video);
+      const form = new FormData();
+      form.append("examId", examId);
+      form.append("questionId", questionId);
+      form.append("requestId", clip.requestId);
+      form.append(
+        "video",
+        clip.video,
+        clip.video.type.includes("mp4") ? "attempt.mp4" : "attempt.webm",
+      );
+      return mutate("/practice", form, AbortSignal.any([signal, AbortSignal.timeout(135000)]));
+    },
     grade: async (label, video, signal) => {
       assertMediaUploadSize(video);
       const form = new FormData();

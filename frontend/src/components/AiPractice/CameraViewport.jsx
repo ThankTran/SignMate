@@ -1,5 +1,5 @@
 import { useEffect, useRef } from "react";
-import { Camera, CameraOff, CircleDot, Info, Signal, Sparkles } from "lucide-react";
+import { Camera, CameraOff, CircleDot, Hand, Info, Signal, Sparkles } from "lucide-react";
 import { handSign } from "../../services/handSign";
 
 import "./CameraViewport.css";
@@ -17,6 +17,8 @@ const CameraViewport = ({
   cameraOn,
   onOpenGuide,
   onRetry,
+  openCameraAction,
+  captureAction,
   framing,
   onFraming,
   mock = false,
@@ -99,12 +101,12 @@ const CameraViewport = ({
             }`}
           >
             <Camera size={13} strokeWidth={2.2} />
-            {isIdle ? "Camera Waiting" : "Camera Active"}
+            {isIdle ? "Đang chờ camera" : "Camera đang bật"}
           </span>
         ) : (
           <span className="cam-viewport__badge cam-viewport__badge--camera cam-viewport__badge--off">
             <CameraOff size={13} strokeWidth={2.2} />
-            Camera Off
+            Camera đang tắt
           </span>
         )}
 
@@ -145,7 +147,45 @@ const CameraViewport = ({
         {/* Dark overlay with gradient */}
         <div className="cam-viewport__video-bg" />
 
-        {/* Skeleton landmark canvas */}
+        <span className="cam-viewport__corners" aria-hidden="true">
+          <i />
+          <i />
+          <i />
+          <i />
+        </span>
+        {cameraOn && framing?.hands?.length > 0 && (
+          <svg
+            className="cam-viewport__skeleton"
+            viewBox={`0 0 ${framing.frameAspect || 4 / 3} 1`}
+            aria-hidden="true"
+          >
+            {framing.hands.map((hand, index) => (
+              <g key={index}>
+                {[
+                  [0, 1, 2, 3, 4],
+                  [0, 5, 6, 7, 8],
+                  [5, 9, 10, 11, 12],
+                  [9, 13, 14, 15, 16],
+                  [13, 17, 18, 19, 20],
+                  [17, 0],
+                ].map((chain, edge) => (
+                  <polyline
+                    key={edge}
+                    points={chain
+                      .map(
+                        (joint) =>
+                          `${hand[joint][0] * (framing.frameAspect || 4 / 3)},${hand[joint][1]}`,
+                      )
+                      .join(" ")}
+                  />
+                ))}
+                {hand.map(([x, y], joint) => (
+                  <circle key={joint} cx={x * (framing.frameAspect || 4 / 3)} cy={y} r=".009" />
+                ))}
+              </g>
+            ))}
+          </svg>
+        )}
 
         {/* Camera bị từ chối / lỗi */}
         {cameraError && (
@@ -163,7 +203,7 @@ const CameraViewport = ({
         )}
 
         {/* Camera tắt / chờ kích hoạt */}
-        {!cameraOn && !cameraError && !showLastFrame && (
+        {!cameraOn && !cameraError && !showLastFrame && phase !== "idle" && (
           <div className="cam-viewport__camera-off">
             <Camera size={30} strokeWidth={1.5} />
             <p>
@@ -174,6 +214,18 @@ const CameraViewport = ({
           </div>
         )}
 
+        {(phase === "idle" || phase === "preview") && !cameraError && (
+          <div className="cam-viewport__guide">
+            <div className="cam-viewport__outline" aria-hidden="true">
+              <span />
+              <span />
+              <Hand size={35} strokeDasharray="3 4" />
+              <Hand size={35} strokeDasharray="3 4" />
+            </div>
+            <p>Đưa đầu và hai bàn tay vào trong khung nét đứt</p>
+            {openCameraAction}
+          </div>
+        )}
         {/* Centre countdown overlay */}
         {isCountdown && countdown > 0 && (
           <div className="cam-viewport__countdown" key={countdown}>
@@ -196,6 +248,7 @@ const CameraViewport = ({
           </div>
         )}
       </div>
+      {captureAction && <div className="cam-viewport__capture">{captureAction}</div>}
       {cameraOn && (
         <div className="cam-viewport__framing" role="status">
           <strong>{framing?.ready ? "Vị trí phù hợp" : "Cần căn chỉnh"}</strong>

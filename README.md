@@ -127,6 +127,8 @@ $config.volumes.'signmate-db'.name
 
 Hai dòng kết quả cần cùng là `signmate-shared_signmate-db`. Trên máy khác, dữ liệu cũ chỉ có thể dùng chung qua máy chủ hiện tại hoặc bằng cách khôi phục bản sao lưu. Giữ các file cấu hình có mật khẩu, database, trọng số model và bộ video tải về ngoài Git.
 
+Để Ollama tạo tình huống cho đề luyện AI, đặt thêm `OLLAMA_API_KEY` trong `backend/.env` khi chạy Compose hoặc trong **Vercel → Environment Variables**. Khi thiếu khóa hoặc dịch vụ trả đề không hợp lệ, backend tạo đề từ danh mục ký hiệu được HandSign hỗ trợ.
+
 ## Triển khai Vercel
 
 1. Tạo một PostgreSQL trống dành riêng cho SignMate. Nếu dùng chung bản Preview với nhóm, tạo một database Preview riêng. Flyway tạo cấu trúc và nạp dữ liệu học có sẵn khi backend khởi động.
