@@ -322,8 +322,71 @@
    RESPONSIVE
    ========================================================= */
 
-@media (max-width: 640px) {
+@media (max-width: 768px) {
+  .lesson-quiz {
+    gap: var(--space-1);
+  }
+
+  .lesson-quiz__tag,
+  .lesson-quiz__desc {
+    display: none;
+  }
+
+  .lesson-quiz__question {
+    font-size: var(--font-size-body);
+    margin: 0;
+  }
+
   .lesson-quiz__grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-2);
+    margin-top: var(--space-1);
+  }
+
+  .lesson-quiz__card {
+    align-items: center;
+    text-align: center;
+    gap: var(--space-1);
+    padding: 28px var(--space-2) var(--space-2);
+    border-radius: 12px;
+  }
+
+  .lesson-quiz__card-badge {
+    top: 8px;
+    left: 8px;
+    width: 18px;
+    height: 18px;
+  }
+
+  .lesson-quiz__radio {
+    top: 8px;
+    right: 8px;
+  }
+
+  .lesson-quiz__card-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+  }
+
+  .lesson-quiz__card-text {
+    margin-top: 0;
+    gap: 2px;
+    width: 100%;
+  }
+
+  .lesson-quiz__card-title {
+    font-size: var(--text-sm);
+    line-height: 1.25;
+  }
+
+  .lesson-quiz__card-caption {
+    font-size: 11px;
+    line-height: 1.2;
+  }
+
+  .lesson-quiz__ai {
+    margin-top: var(--space-2);
+    padding: var(--space-2) var(--space-3);
   }
 }

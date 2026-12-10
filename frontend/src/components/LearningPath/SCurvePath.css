@@ -1160,17 +1160,22 @@
 @media (max-width: 640px) {
   .lp-journey-container {
     max-width: 100%;
-    margin-top: var(--space-3);
+    margin-top: 4px;
   }
 
   .lp-chapter3d {
     width: 100%;
-    padding: var(--space-3) var(--space-4);
-    border-radius: 16px;
+    padding: 12px 14px;
+    border-radius: 14px;
   }
 
   .lp-chapter3d__title {
-    font-size: 1.1rem;
+    font-size: 1rem;
+  }
+
+  .lp-chapter3d__desc {
+    font-size: 0.78rem;
+    line-height: 1.35;
   }
 
   /* Compact 3D Nodes for Mobile */
@@ -1248,8 +1253,8 @@
   }
 
   .lp-jump-to-current {
-    bottom: 18px;
-    padding: 8px 16px;
+    bottom: 76px;
+    padding: 8px 14px;
     font-size: 12px;
   }
 }

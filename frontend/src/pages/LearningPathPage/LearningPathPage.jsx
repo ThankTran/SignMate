@@ -2,10 +2,8 @@ import EmptyState from "../../components/ui/EmptyState";
 import DailyQuests from "../../components/LearningPath/DailyQuests";
 import "./LearningPathPage.css";
 
-import TopBanner from "../../components/LearningPath/TopBanner";
 import SCurvePath from "../../components/LearningPath/SCurvePath";
 import ProgressWidget from "../../components/LearningPath/ProgressWidget";
-import NextUpCard from "../../components/LearningPath/NextUpCard";
 import { useDashboard } from "../../hooks/useLearningData";
 import ApiState from "../../components/ApiState";
 
@@ -27,15 +25,10 @@ const LearningPathPage = () => {
     );
   }
 
-  const nextLesson = data.chapters
-    .flatMap((chapter) => chapter.lessons.map((lesson) => ({ ...lesson, chapterId: chapter.id })))
-    .find((lesson) => lesson.status === "active");
-
   return (
     <div className="lp-page">
       {/* ========== LEFT COLUMN ========== */}
       <div className="lp-page__main">
-        <TopBanner totalLessons={data.chapters.reduce((sum, chapter) => sum + chapter.total, 0)} />
         <SCurvePath chapters={data.chapters} />
       </div>
 
@@ -46,7 +39,6 @@ const LearningPathPage = () => {
           <DailyQuests quests={data.dailyQuests} />
           <p className="lp-page__daily-note">{data.stats.xpToday} XP đã được ghi nhận hôm nay.</p>
         </section>
-        {nextLesson && <NextUpCard lesson={nextLesson} />}
       </aside>
     </div>
   );

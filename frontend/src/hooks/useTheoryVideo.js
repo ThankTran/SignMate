@@ -4,8 +4,10 @@ import { theoryVideoApi } from "../services/theoryVideoApi";
 export function useTheoryVideo(term) {
   const [attempt, setAttempt] = useState(0);
   const [state, setState] = useState(null);
+  const cached = term ? theoryVideoApi.getCached(term) : null;
+
   useEffect(() => {
-    if (!term) return;
+    if (!term || cached) return undefined;
     const controller = new AbortController();
     // Debounce rapid keypad navigation. Stale results never replace the current sign.
     const timer = setTimeout(() => {
@@ -22,12 +24,12 @@ export function useTheoryVideo(term) {
       clearTimeout(timer);
       controller.abort();
     };
-  }, [term, attempt]);
+  }, [term, attempt, cached]);
   const current = state?.term === term && state?.attempt === attempt ? state : null;
   return {
-    segment: current?.segment,
-    error: current?.error,
-    loading: Boolean(term && !current),
+    segment: cached || current?.segment,
+    error: cached ? null : current?.error,
+    loading: Boolean(term && !cached && !current),
     retry: () => setAttempt((value) => value + 1),
   };
 }

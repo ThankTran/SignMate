@@ -139,6 +139,9 @@
   .main-layout {
     --page-gutter: 16px;
   }
+  .main-layout--has-bottom-nav .main-layout__body {
+    padding-bottom: calc(68px + env(safe-area-inset-bottom, 0px));
+  }
   .main-layout__page > :is(.st, .pf) {
     padding: var(--space-4) var(--page-gutter);
   }

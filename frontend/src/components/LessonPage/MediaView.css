@@ -74,3 +74,31 @@
 .lesson-media__tip-text strong {
   color: var(--color-teal-900);
 }
+
+@media (max-width: 768px) {
+  .lesson-media {
+    gap: var(--space-2);
+  }
+
+  .lesson-media__header {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2);
+  }
+
+  .lesson-media__title {
+    font-size: var(--font-size-body);
+  }
+
+  .lesson-media__tip {
+    padding: var(--space-2) var(--space-3);
+    gap: var(--space-2);
+    border-radius: 10px;
+  }
+
+  .lesson-media__tip-icon {
+    width: 26px;
+    height: 26px;
+  }
+}

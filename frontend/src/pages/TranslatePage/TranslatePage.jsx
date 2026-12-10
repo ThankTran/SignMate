@@ -4,7 +4,6 @@ import WordToSignPanel from "./components/WordToSignPanel";
 import VideoToWordPanel from "./components/VideoToWordPanel";
 import SentenceToSignPanel from "./components/SentenceToSignPanel";
 import vslApi from "../../services/vslApi";
-import { Languages } from "lucide-react";
 import "./TranslatePage.css";
 
 export default function TranslatePage() {
@@ -34,20 +33,8 @@ export default function TranslatePage() {
   return (
     <div className="trans-page">
       {/* Header */}
-      <header className="trans-page__header">
-        <div className="trans-page__title-group">
-          <div className="trans-page__tag">
-            <Languages size={14} />
-            <span>Ngôn ngữ Ký hiệu Việt Nam (VSL)</span>
-          </div>
-          <h1 className="trans-page__title">Dịch thuật Ký hiệu</h1>
-          <p className="trans-page__subtitle">
-            Chuyển đổi hai chiều giữa tiếng Việt và Ngôn ngữ ký hiệu Việt Nam (VSL), hỗ trợ tra cứu
-            từ đơn, nhận diện cử chỉ từ video bằng AI, và chuỗi ký hiệu theo câu.
-          </p>
-        </div>
-
-        {vocabSummary && (
+      {vocabSummary && (
+        <header className="trans-page__header">
           <div className="trans-page__stats-badge" aria-label="Khả năng từ điển VSL">
             <span className="trans-page__stats-item">
               <strong>{vocabSummary.dictionary_count?.toLocaleString("vi-VN") || 3314}</strong> từ
@@ -58,8 +45,8 @@ export default function TranslatePage() {
               <strong>{vocabSummary.recognition_count || 100}</strong> cử chỉ nhận diện AI
             </span>
           </div>
-        )}
-      </header>
+        </header>
+      )}
 
       {/* Mode Navigation Tabs */}
       <div className="trans-page__tabs-wrapper">

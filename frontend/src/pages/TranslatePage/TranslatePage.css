@@ -102,15 +102,29 @@
 
 @media (max-width: 768px) {
   .trans-page {
-    padding: var(--space-4, 16px) var(--space-4, 16px) 48px;
-    gap: var(--space-5, 24px);
+    padding: 10px 12px 24px;
+    gap: 12px;
+  }
+
+  .trans-page__header {
+    gap: 8px;
   }
 
   .trans-page__title {
-    font-size: var(--font-size-h1-mobile, 24px);
+    font-size: var(--font-size-h1-mobile, 22px);
+  }
+
+  .trans-page__subtitle {
+    font-size: 0.8125rem;
   }
 
   .trans-page__stats-badge {
-    align-self: flex-start;
+    align-self: stretch;
+    justify-content: center;
+    flex-wrap: wrap;
+    padding: 6px 10px;
+    font-size: 0.75rem;
+    border-radius: var(--radius-md, 12px);
+    gap: 4px 8px;
   }
 }
