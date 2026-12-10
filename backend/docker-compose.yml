@@ -19,6 +19,9 @@ services:
     environment:
       SPRING_PROFILES_ACTIVE: prod
       HANDSIGN_API_URL: http://handsign:8002
+      OLLAMA_API_KEY: ${OLLAMA_API_KEY:-}
+      OLLAMA_HOST: ${OLLAMA_HOST:-https://ollama.com}
+      OLLAMA_MODEL: ${OLLAMA_MODEL:-gpt-oss:120b}
       SPRING_FLYWAY_LOCATIONS: ${SIGNMATE_FLYWAY_LOCATIONS:-classpath:db/migration}
       DATABASE_URL: jdbc:postgresql://db:5432/signmate
       DATABASE_USERNAME: signmate

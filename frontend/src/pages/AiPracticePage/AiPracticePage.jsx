@@ -1,32 +1,162 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Link, useSearchParams } from "react-router-dom";
+import { Link } from "react-router-dom";
+import {
+  ArrowRight,
+  BookOpen,
+  Camera,
+  Check,
+  Trophy,
+  Play,
+  Share2,
+  Clock3,
+  Coins,
+  Hand,
+  MessageCircle,
+  RotateCcw,
+  ShieldCheck,
+  Sun,
+  TriangleAlert,
+  Sparkles,
+  Target,
+  Sprout,
+  Zap,
+  SkipForward,
+  Download,
+  Flame,
+} from "lucide-react";
+import { useAuth } from "../../hooks/useAuth";
+import { useCurrentUser } from "../../hooks/useCurrentUser";
 import { useRewardsStore } from "../../hooks/useRewardsStore";
-import { usePracticeSession } from "../../hooks/usePracticeSession";
-import { useProgress } from "../../hooks/useProgress";
-import { handSign } from "../../services/handSign";
+import { api } from "../../services/api";
 import CameraViewport from "../../components/AiPractice/CameraViewport";
 import AiAnalyticsCard from "../../components/AiPractice/AiAnalyticsCard";
-import AiFeedbackCard from "../../components/AiPractice/AiFeedbackCard";
-import SignSample from "../../components/AiPractice/SignSample";
+import SignSample, { signSamplePoster } from "../../components/AiPractice/SignSample";
 import "./AiPracticePage.css";
 
+const CONFETTI_COLORS = ["#178661", "#53ba94", "#e4a125", "#f4c753", "#8471c3", "#e78269"];
+const SUMMARY_CONFETTI = [48, 16, 8].flatMap((count, wave) =>
+  Array.from({ length: count }, (_, index) => {
+    const angle = index * 2.399963 + wave * 0.8;
+    const spread = 0.5 + ((index * 13) % 19) / 38;
+    return {
+      "--confetti-x": `${(Math.cos(angle) * spread * 45).toFixed(2)}cqw`,
+      "--confetti-y": `${(Math.sin(angle) * spread * 112 - 20).toFixed(1)}px`,
+      "--confetti-spin": `${(index % 2 ? 1 : -1) * (180 + (index % 7) * 43)}deg`,
+      "--confetti-delay": `${wave * 155 + (index % 5) * 13}ms`,
+      "--confetti-duration": `${920 + (index % 9) * 55 + wave * 70}ms`,
+      "--confetti-size": `${4 + (index % 6)}px`,
+      "--confetti-color": CONFETTI_COLORS[(index + wave) % CONFETTI_COLORS.length],
+    };
+  }),
+);
+
+const HAND_JOINTS = [
+  [52, 91],
+  [35, 77],
+  [23, 67],
+  [15, 56],
+  [10, 44],
+  [38, 56],
+  [31, 37],
+  [27, 24],
+  [24, 12],
+  [50, 52],
+  [49, 30],
+  [48, 17],
+  [47, 6],
+  [62, 54],
+  [65, 34],
+  [67, 21],
+  [69, 11],
+  [72, 61],
+  [81, 45],
+  [87, 33],
+  [91, 23],
+];
+const HAND_PATHS = [
+  [0, 1, 2, 3, 4],
+  [0, 5, 6, 7, 8],
+  [5, 9, 10, 11, 12],
+  [9, 13, 14, 15, 16],
+  [13, 17, 18, 19, 20],
+  [17, 0],
+];
+function GoalLandmarks() {
+  return (
+    <svg className="practice-goal__illustration" viewBox="0 0 100 100" aria-hidden="true">
+      {HAND_PATHS.map((path) => (
+        <polyline
+          key={path.join("-")}
+          points={path.map((index) => HAND_JOINTS[index].join(",")).join(" ")}
+        />
+      ))}
+      {HAND_JOINTS.map(([x, y]) => (
+        <circle key={`${x}-${y}`} cx={x} cy={y} r="2.6" />
+      ))}
+    </svg>
+  );
+}
+
+const overviewScore = new Intl.NumberFormat("vi-VN", { maximumFractionDigits: 1 });
+
+const historyDate = new Intl.DateTimeFormat("vi-VN", {
+  timeZone: "Asia/Ho_Chi_Minh",
+  dateStyle: "short",
+  timeStyle: "short",
+});
+
+function ReplayClip({ video, label }) {
+  const [url, setUrl] = useState("");
+  useEffect(() => {
+    const source = URL.createObjectURL(video);
+    setUrl(source);
+    return () => URL.revokeObjectURL(source);
+  }, [video]);
+  return (
+    <video
+      className="practice-review-video"
+      src={url || undefined}
+      controls
+      playsInline
+      aria-label={`Clip của bạn: ${label}`}
+    />
+  );
+}
+
+// Preserve the visible state across route changes in this browser tab.
+let practiceResume = null;
+
 export default function AiPracticePage() {
-  const [params] = useSearchParams();
-  const rewardsPractice = params.get("rewards") === "1";
-  const requestedSign = params.get("sign");
-  const { wallet, store, grade, error: storeError } = useRewardsStore(rewardsPractice);
+  const uid = useAuth()?.user?.uid;
+  const dismissedExam = useRef(null);
+  const { wallet, store, gradeExam, error: storeError } = useRewardsStore();
   const remainingAttempts = wallet.free + wallet.paid;
-  const exhausted = rewardsPractice && Boolean(store) && remainingAttempts === 0;
-  const practiceUnavailable = rewardsPractice && (!store || exhausted);
-  const session = usePracticeSession();
-  const { retry: refreshProgress } = useProgress();
-  const [lessons, setLessons] = useState([]);
-  const [index, setIndex] = useState(0);
-  const [activeTab, setActiveTab] = useState("video");
+  const exhausted = Boolean(store) && remainingAttempts === 0;
+  const unavailable = !store || exhausted;
+  const profile = useCurrentUser();
+  const [overview, setOverview] = useState(null);
+  const level = profile.curriculumLevel || "Cơ bản";
+  const levelCode = { "Cơ bản": "A1", "Trung cấp": "A2–B1", "Nâng cao": "B2" }[level];
+  const [goal, setGoal] = useState("review");
+  const [exam, setExam] = useState(null);
+  const [feedback, setFeedback] = useState(null);
+  const [rewardPoints, setRewardPoints] = useState(0);
+  const [clip, setClip] = useState(null);
+  const [replays, setReplays] = useState({});
+  const [clipUrl, setClipUrl] = useState("");
+  const [uncertain, setUncertain] = useState(false);
+  const [pending, setPending] = useState(false);
+  const actionLock = useRef(false);
+  const question = exam?.questions[exam.currentQuestion];
+  const label = question?.label;
   const [phase, setPhase] = useState("idle");
   const [countdown, setCountdown] = useState(3);
   const [stream, setStream] = useState(null);
   const cameraVideo = useRef(null);
+  const sampleGuide = useRef(null);
+  const summaryShare = useRef(null);
+  const rewardBadge = useRef(null);
+  const walletBadge = useRef(null);
   const [lastFrame, setLastFrame] = useState(null);
   const [framing, setFraming] = useState(null);
   const framingExpiry = useRef(null);
@@ -39,7 +169,7 @@ export default function AiPracticePage() {
       setPhase((current) => (current === "countdown" ? "preview" : current));
     }, 2500);
   }, []);
-  const [result, setResult] = useState(null);
+  const [loadFailed, setLoadFailed] = useState(false);
   const [error, setError] = useState("");
   const [cameraError, setCameraError] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -48,10 +178,7 @@ export default function AiPracticePage() {
     recording = useRef(null);
   const request = useRef(null),
     generation = useRef(0),
-    sample = useRef(null),
     busyRef = useRef(false);
-  const label = lessons[index];
-  const busy = ["starting", "preview", "countdown", "recording", "processing"].includes(phase);
   const release = () => {
     clearTimeout(framingExpiry.current);
     setFraming(null);
@@ -60,55 +187,131 @@ export default function AiPracticePage() {
     setStream(null);
   };
 
-  async function loadLessons() {
-    setLoading(true);
-    setError("");
-
-    try {
-      setLessons(await handSign.lessons());
-    } catch (err) {
-      setError(err.message);
-    } finally {
-      setLoading(false);
-    }
-  }
+  const loadExam = useCallback(
+    async (signal) => {
+      setLoading(true);
+      setLoadFailed(false);
+      setError("");
+      try {
+        const current = await api("/api/v1/ai-practice", { signal });
+        if (signal?.aborted) return;
+        const saved = practiceResume?.uid === uid ? practiceResume : null;
+        const activeQuestion = current?.questions[current.currentQuestion];
+        const sameExam = Boolean(current && current.id === saved?.examId);
+        const sameQuestion =
+          sameExam && Boolean(activeQuestion && activeQuestion.id === saved.questionId);
+        const resumeSetup = Boolean(
+          current && !activeQuestion && current.id === saved?.dismissedId,
+        );
+        dismissedExam.current = resumeSetup ? current.id : null;
+        if (saved) setGoal(saved.goal);
+        setExam(resumeSetup ? null : current);
+        if (sameExam && !resumeSetup) setReplays(saved.replays);
+        if (sameQuestion && saved.clip) {
+          setClip(saved.clip);
+          setUncertain(saved.uncertain);
+          setPhase("recorded");
+        } else if (sameQuestion && saved.feedback) {
+          setFeedback(saved.feedback);
+          setRewardPoints(saved.rewardPoints);
+          setPhase("result");
+        } else {
+          setPhase(activeQuestion?.result ? "result" : "idle");
+        }
+      } catch (error) {
+        if (!signal?.aborted) {
+          setLoadFailed(true);
+          setError(error.message);
+        }
+      } finally {
+        if (!signal?.aborted) setLoading(false);
+      }
+    },
+    [uid],
+  );
 
   useEffect(() => {
     const controller = new AbortController();
     const generationRef = generation;
-
-    handSign
-      .lessons(controller.signal)
-      .then((available) => {
-        setLessons(available);
-        setIndex(Math.max(0, available.indexOf(requestedSign)));
-      })
-      .catch((err) => {
-        if (!controller.signal.aborted) {
-          setError(err.message);
-        }
-      })
-      .finally(() => {
-        if (!controller.signal.aborted) {
-          setLoading(false);
-        }
-      });
-
+    void loadExam(controller.signal);
     return () => {
-      clearTimeout(framingExpiry.current);
       generationRef.current++;
+      clearTimeout(framingExpiry.current);
       request.current?.abort();
       controller.abort();
-
-      if (recorder.current?.state === "recording") {
-        recorder.current.stop();
-      }
-
+      if (recorder.current?.state === "recording") recorder.current.stop();
       media.current?.getTracks().forEach((track) => track.stop());
     };
-  }, [requestedSign]);
+  }, [loadExam]);
+
+  useEffect(() => {
+    if (loading || loadFailed || !uid) return;
+    practiceResume = {
+      uid,
+      goal,
+      dismissedId: dismissedExam.current,
+      examId: exam?.id,
+      questionId: question?.id,
+      replays,
+      clip: phase === "recorded" || phase === "processing" ? clip : null,
+      uncertain: uncertain || phase === "processing",
+      feedback: phase === "result" ? feedback : null,
+      rewardPoints,
+    };
+  }, [
+    loading,
+    loadFailed,
+    uid,
+    goal,
+    exam,
+    question,
+    replays,
+    phase,
+    clip,
+    uncertain,
+    feedback,
+    rewardPoints,
+  ]);
+
+  useEffect(() => {
+    if (!clip) return;
+    const url = URL.createObjectURL(clip.video);
+    setClipUrl(url);
+    return () => URL.revokeObjectURL(url);
+  }, [clip]);
+
+  async function updateExam(path, body) {
+    if (actionLock.current) return;
+    actionLock.current = true;
+    setPending(true);
+    setError("");
+    try {
+      const next = await api(path, { method: "POST", body });
+      dismissedExam.current = null;
+      setExam(next);
+      setFeedback(null);
+      setRewardPoints(0);
+      setClip(null);
+      setLastFrame(null);
+      setPhase(next.questions[next.currentQuestion]?.result ? "result" : "idle");
+    } catch (error) {
+      setError(error.message);
+    } finally {
+      actionLock.current = false;
+      setPending(false);
+    }
+  }
+
+  const create = () => updateExam("/api/v1/ai-practice", { goal });
+  const retrySign = (retryQuestion) =>
+    updateExam("/api/v1/ai-practice", { goal: "review", retryQuestion });
+  const advance = (skip = false) =>
+    updateExam(`/api/v1/ai-practice/${exam.id}/advance`, {
+      questionId: question.id,
+      skip: skip === true,
+    });
   async function start() {
-    if (busyRef.current || !label || practiceUnavailable) {
+    if (busyRef.current || !label || unavailable) {
       return;
     }
 
@@ -118,7 +321,10 @@ export default function AiPracticePage() {
 
     setError("");
     setCameraError(null);
-    setResult(null);
+    setFeedback(null);
+    setRewardPoints(0);
+    setClip(null);
+    setUncertain(false);
     setLastFrame(null);
     setPhase("starting");
 
@@ -133,22 +339,6 @@ export default function AiPracticePage() {
         throw new Error(
           "Trình duyệt chưa hỗ trợ ghi hình. Hãy dùng Chrome hoặc Edge và cho phép camera.",
         );
-      }
-
-      if (session.hasOpenSession() && !(await session.finish())) {
-        throw new Error("Chưa thể kết thúc phiên trước. Vui lòng thử lại.");
-      }
-
-      if (!(await session.start(label))) {
-        throw (
-          session.getStartError() || new Error("Chưa thể tạo phiên luyện tập. Vui lòng thử lại.")
-        );
-      }
-
-      if (token !== generation.current) {
-        await session.finish();
-
-        return;
       }
 
       const capture = await navigator.mediaDevices.getUserMedia({
@@ -168,7 +358,10 @@ export default function AiPracticePage() {
       const mimeType = ["video/webm;codecs=vp8", "video/webm", "video/mp4"].find((type) =>
         MediaRecorder.isTypeSupported(type),
       );
-      const current = new MediaRecorder(capture, mimeType ? { mimeType } : undefined);
+      const current = new MediaRecorder(capture, {
+        ...(mimeType ? { mimeType } : {}),
+        videoBitsPerSecond: 1500000,
+      });
       const chunks = [];
 
       recording.current = new Promise((resolve, reject) => {
@@ -189,7 +382,6 @@ export default function AiPracticePage() {
             setError(error.message);
             setPhase("idle");
             busyRef.current = false;
-            void session.finish();
           }
         };
       });
@@ -215,7 +407,6 @@ export default function AiPracticePage() {
         setCameraError(cameraMessages[err.name] ? message : null);
         setPhase("idle");
         busyRef.current = false;
-        await session.finish();
       }
     }
   }
@@ -270,411 +461,972 @@ export default function AiPracticePage() {
         // Keep the existing placeholder if the camera frame is unavailable.
       }
     }
-    setLastFrame(frame);
-    setPhase("processing");
-    recorder.current.stop();
-    request.current = new AbortController();
 
+    setLastFrame(frame);
+    setPhase("recorded");
+    recorder.current.stop();
     try {
       const video = await recording.current;
-
-      release();
-
-      const output = rewardsPractice
-        ? await grade(label, video, request.current.signal)
-        : await handSign.evaluate(label, video, request.current.signal);
-
       if (token === generation.current) {
-        setResult(output);
-        setPhase("result");
+        if (!video.size) throw new Error("Clip chưa có hình. Hãy quay lại câu này.");
+        setClip({ video, requestId: crypto.randomUUID() });
       }
-    } catch (err) {
+    } catch (error) {
       if (token === generation.current) {
-        setError(err.message);
+        setError(error.message);
         setPhase("idle");
       }
     } finally {
-      const finished = await session.finish();
-
-      if (finished) {
-        refreshProgress();
-      }
-
       if (token === generation.current) {
+        release();
         busyRef.current = false;
       }
     }
   }
 
-  // Bound recording length to the service limit; hiding the tab cancels capture.
+  async function submit() {
+    if (actionLock.current || !clip || (unavailable && !uncertain)) return;
+    actionLock.current = true;
+    const token = generation.current;
+    setError("");
+    setPhase("processing");
+    request.current = new AbortController();
+    try {
+      const output = await gradeExam(exam.id, question.id, clip, request.current.signal);
+      if (token === generation.current) {
+        setExam(output.exam);
+        setReplays((previous) => ({ ...previous, [question.id]: clip.video }));
+        setFeedback(output.result);
+        setRewardPoints(output.rewardPoints ?? 0);
+        setClip(null);
+        setUncertain(false);
+        setPhase("result");
+      }
+    } catch (error) {
+      if (token === generation.current) {
+        const network = error.code === "NETWORK_ERROR" || error.status >= 500;
+        setUncertain(network);
+        setError(
+          network
+            ? "Chưa xác nhận được kết quả. Bấm Gửi chấm để thử lại cùng clip, hệ thống chỉ tính tối đa một lượt."
+            : error.message,
+        );
+        setPhase("recorded");
+      }
+    } finally {
+      actionLock.current = false;
+    }
+  }
+
   useEffect(() => {
     const timer = phase === "recording" ? setTimeout(stop, 15000) : null;
     const hide = () => {
-      if (document.hidden && ["starting", "preview", "countdown", "recording"].includes(phase)) {
-        generation.current++;
-
-        if (recorder.current?.state === "recording") {
-          recorder.current.stop();
-        }
-
-        release();
-        setPhase("idle");
-        busyRef.current = false;
-        setError("Phiên quay đã dừng khi bạn rời màn hình. Hãy thử lại.");
-        void session.finish();
-      }
+      if (!document.hidden || !["starting", "preview", "countdown", "recording"].includes(phase))
+        return;
+      generation.current++;
+      if (recorder.current?.state === "recording") recorder.current.stop();
+      release();
+      setPhase(question?.result ? "result" : "idle");
+      busyRef.current = false;
+      setError("Đã dừng quay khi bạn rời màn hình. Lượt luyện của bạn chưa bị trừ.");
     };
-
     document.addEventListener("visibilitychange", hide);
-
     return () => {
       clearTimeout(timer);
       document.removeEventListener("visibilitychange", hide);
     };
   });
-  // Keep the shortcut in sync with the visible controls and current recording phase.
+  const completed = exam && !question;
+  const showOverview = !loading && !loadFailed && !exam;
   useEffect(() => {
-    if (activeTab !== "camera") {
+    if (!showOverview) return;
+    const controller = new AbortController();
+    api("/api/v1/ai-practice/overview", { signal: controller.signal })
+      .then(setOverview)
+      .catch(() => {});
+    return () => controller.abort();
+  }, [showOverview]);
+  const result = feedback || question?.result;
+  const graded = question?.result != null;
+  const scored = result?.status !== "not_scored" && Number.isFinite(result?.form?.score);
+  const review = phase === "result" && result;
+  const passed = scored && result.form.score >= 70;
+  const needsRetake = Boolean(review && !scored);
+  useEffect(() => {
+    if (
+      !review ||
+      !passed ||
+      rewardPoints <= 0 ||
+      matchMedia("(prefers-reduced-motion: reduce)").matches
+    )
       return;
-    }
-
-    const handleCameraShortcut = (event) => {
-      if (
-        event.code !== "Space" ||
-        event.defaultPrevented ||
-        event.isComposing ||
-        event.altKey ||
-        event.ctrlKey ||
-        event.metaKey ||
-        event.shiftKey ||
-        document.hidden
-      ) {
-        return;
-      }
-
-      const target = event.target;
-
-      if (target instanceof Element) {
-        if (
-          target.closest(
-            'input, textarea, select, a, video, audio, [role="textbox"], [role="combobox"], [role="slider"], [role="dialog"], [aria-modal="true"]',
-          ) ||
-          target.isContentEditable
-        ) {
-          return;
-        }
-
-        const button = target.closest('button, [role="button"], [role="tab"]');
-
-        if (button && !button.matches("[data-camera-action], #practice-tab-camera")) {
-          return;
-        }
-      }
-
-      event.preventDefault();
-
-      if (event.repeat) {
-        return;
-      }
-
-      if (phase === "recording") {
-        void stop();
-      } else if (phase === "preview") {
-        beginCountdown();
-      } else if (!busy && !loading && label && session.status !== "loading") {
-        void start();
-      }
+    const source = rewardBadge.current;
+    const target = walletBadge.current;
+    if (!source || !target) return;
+    const first = source.getBoundingClientRect();
+    const last = target.getBoundingClientRect();
+    if (first.top < 0 || last.top < 0 || first.bottom > innerHeight) return;
+    const coin = source.cloneNode(true);
+    coin.classList.add("practice-reward-flight");
+    coin.setAttribute("aria-hidden", "true");
+    Object.assign(coin.style, { left: `${first.x}px`, top: `${first.y}px` });
+    document.body.append(coin);
+    const animation = coin.animate(
+      [
+        { transform: "translate(0, 0) scale(.9)", opacity: 0 },
+        { transform: "translate(0, -8px) scale(1.04)", opacity: 1, offset: 0.3 },
+        {
+          transform: `translate(${last.x - first.x}px, ${last.y - first.y}px) scale(.6)`,
+          opacity: 0,
+        },
+      ],
+      { duration: 700, easing: "ease-out" },
+    );
+    animation.finished.then(
+      () => coin.remove(),
+      () => coin.remove(),
+    );
+    return () => {
+      animation.cancel();
+      coin.remove();
     };
+  }, [review, passed, rewardPoints]);
+  useEffect(() => {
+    if (needsRetake && sampleGuide.current) sampleGuide.current.open = true;
+  }, [needsRetake]);
+  const diagnosis =
+    (Array.isArray(result?.feedback) && result.feedback.find((item) => item?.message)?.message) ||
+    (result?.status === "incorrect_label"
+      ? "Động tác chưa khớp với đề bài."
+      : "Giữ mặt và hai tay trong khung, thực hiện trọn vẹn ký hiệu.");
+  const completedCount = completed
+    ? exam.questions.filter((item) => item.result != null).length
+    : 0;
+  const busy = ["starting", "countdown", "processing"].includes(phase);
+  const nextAction =
+    exam?.currentQuestion === exam?.questions.length - 1 ? "Xem tổng kết" : "Câu tiếp theo";
+  const controls = {
+    idle: ["Mở camera", start, unavailable],
+    starting: ["Đang mở camera…", null, true],
+    preview: ["Bắt đầu quay", beginCountdown, !framing?.ready],
+    countdown: [`Bắt đầu sau ${countdown} giây`, null, true],
+    recording: ["Dừng quay", stop, false],
+    recorded: ["Gửi chấm", submit, unavailable && !uncertain],
+    processing: ["AI đang chấm…", null, true],
+    result:
+      graded && !needsRetake
+        ? [nextAction, advance, pending]
+        : ["Quay lại câu này", start, unavailable],
+  };
+  const [action, onAction, disabled] = controls[phase];
+  const cameraControl = ["preview", "countdown", "recording"].includes(phase);
+  const needsReview = completed
+    ? exam.questions.filter((item) => !(item.result?.form?.score >= 70))
+    : [];
 
-    document.addEventListener("keydown", handleCameraShortcut);
+  const title =
+    completed && needsReview.length === 0 && exam.questions.length === 3
+      ? "Bậc thầy ký hiệu"
+      : completedCount > 0
+        ? "Khởi đầu tự tin"
+        : "Sẵn sàng luyện lại";
+  const average = exam?.stats?.averageScore;
+  const points = exam?.stats?.rewardPoints;
 
-    return () => document.removeEventListener("keydown", handleCameraShortcut);
-  });
-  function switchTab(next) {
-    if (next === "video" && ["starting", "preview", "countdown", "recording"].includes(phase)) {
-      generation.current++;
-
-      if (recorder.current?.state === "recording") {
-        recorder.current.stop();
-      }
-
-      release();
-      setPhase("idle");
-      busyRef.current = false;
-      void session.finish();
-    }
-
-    if (next === "camera") {
-      sample.current?.pause();
-    }
-
-    setActiveTab(next);
+  function downloadAchievement() {
+    const canvas = document.createElement("canvas");
+    canvas.width = 1080;
+    canvas.height = 720;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
+    const gradient = ctx.createLinearGradient(0, 0, 1080, 720);
+    gradient.addColorStop(0, "#ecfdf5");
+    gradient.addColorStop(1, "#d1fae5");
+    ctx.fillStyle = gradient;
+    ctx.fillRect(0, 0, 1080, 720);
+    ctx.fillStyle = "#164e3e";
+    ctx.textAlign = "center";
+    ctx.font = "700 32px system-ui";
+    ctx.fillText("SignMate · Luyện tập với AI", 540, 130);
+    ctx.font = "750 64px system-ui";
+    ctx.fillText(title, 540, 268);
+    ctx.font = "700 44px system-ui";
+    ctx.fillText(`${completedCount} / ${exam.questions.length} câu hoàn thành`, 540, 378);
+    ctx.font = "32px system-ui";
+    if (average != null) ctx.fillText(`Điểm trung bình: ${Math.round(average)} / 100`, 540, 456);
+    if (points > 0) ctx.fillText(`+${points} điểm thưởng`, 540, 535);
+    const link = document.createElement("a");
+    link.download = "signmate-thanh-tich.png";
+    link.href = canvas.toDataURL("image/png");
+    link.click();
   }
-
-  function showSample() {
-    switchTab("video");
-    document.getElementById("practice-tab-video")?.focus();
-  }
-
-  function handleTabKey(event) {
-    const next = {
-      ArrowLeft: activeTab === "video" ? "camera" : "video",
-      ArrowRight: activeTab === "video" ? "camera" : "video",
-      Home: "video",
-      End: "camera",
-    }[event.key];
-
-    if (!next) {
-      return;
-    }
-
-    event.preventDefault();
-    switchTab(next);
-    document.getElementById(`practice-tab-${next}`)?.focus();
-  }
-
-  function select(next) {
-    setIndex(next);
-    setResult(null);
-    setLastFrame(null);
-    setError("");
-    setPhase("idle");
-  }
-
-  const passed = result?.status === "correct";
 
   return (
-    <div className="ai-practice">
-      <div className="ai-practice__header">
-        <h1 className="text-h1">Luyện tập với AI</h1>
-        {rewardsPractice && (
-          <div className="practice-rewards">
-            <strong>
-              {store
-                ? exhausted
-                  ? "Đã hết lượt luyện AI"
-                  : `Còn ${remainingAttempts} lượt luyện AI`
-                : "Đang tải số lượt luyện AI…"}
-            </strong>
-            {storeError && <span role="alert">{storeError.message}</span>}
-            {exhausted && <span>Lượt miễn phí được làm mới lúc 00:00 theo giờ Việt Nam.</span>}
-            <Link
-              className="shop-text-button"
-              to={label ? `/shop?sign=${encodeURIComponent(label)}` : "/shop"}
-            >
-              Đổi thêm lượt bằng điểm
-            </Link>
-            {Boolean(error || result?.status === "not_scored") && (
-              <span role="status">Bạn vẫn còn nguyên lượt này.</span>
+    <section className="ai-practice" aria-busy={loading} aria-labelledby="ai-practice-title">
+      <header className="practice-header">
+        <div>
+          <h1 id="ai-practice-title">Luyện tập với AI</h1>
+          {!question && !completed && <p>AI sẽ tạo đề dựa trên những ký hiệu bạn đang học.</p>}
+        </div>
+        <div className="practice-wallet" aria-live="polite">
+          <p className="practice-balance">
+            {store ? (
+              <>
+                Còn <strong>{remainingAttempts}</strong> lượt luyện AI
+              </>
+            ) : (
+              "Đang kiểm tra số lượt luyện…"
             )}
+          </p>
+          {store && (
+            <p className="practice-wallet__points" ref={walletBadge}>
+              <Coins size={16} aria-hidden="true" />
+              <strong>{wallet.points.toLocaleString("vi-VN")}</strong> điểm thưởng
+            </p>
+          )}
+          {store && remainingAttempts <= 1 && (
+            <Link to="/shop" aria-label="Đổi thêm lượt bằng điểm">
+              + Đổi thêm lượt
+            </Link>
+          )}
+        </div>
+      </header>
+      {loading && <p role="status">Đang mở phiên luyện…</p>}
+      {(error || storeError) && (
+        <div className="practice-notice" role="alert">
+          {error || storeError.message}
+          {loadFailed && (
+            <button type="button" onClick={() => void loadExam()}>
+              Tải lại phiên
+            </button>
+          )}
+        </div>
+      )}
+      {exhausted && (
+        <section className="practice-notice">
+          <div>
+            <strong>Đã hết lượt luyện AI</strong>
+            <p>
+              Lượt miễn phí làm mới lúc 00:00 theo giờ Việt Nam.
+              {question && " Tiến độ câu này đã được lưu."}
+            </p>
           </div>
-        )}
-        {loading && <p role="status">Đang tải động tác từ HandSign…</p>}
-        {(error || session.error) && (
-          <div className="practice-error" role="alert">
-            <p>{error || session.error?.message || "Không thể đồng bộ phiên luyện tập."}</p>
-            {!lessons.length && <button onClick={loadLessons}>Kết nối lại</button>}
+        </section>
+      )}
+      {showOverview && (
+        <section className="practice-setup practice-setup--goals" aria-labelledby="practice-goal">
+          <div className="practice-setup__intro">
+            <h2 id="practice-goal">Bạn muốn luyện gì hôm nay?</h2>
+            <p>3 câu, mỗi câu thực hiện một ký hiệu. Mỗi clip chấm thành công dùng 1 lượt.</p>
           </div>
-        )}
-        <div className="practice-toolbar">
-          <div
-            className="practice-tabs"
-            role="tablist"
-            aria-label="Chế độ luyện tập"
-            onKeyDown={handleTabKey}
-          >
+          <fieldset className="practice-goals">
+            <legend className="sr-only">Mục tiêu luyện tập</legend>
             {[
-              ["video", "Xem video"],
-              ["camera", "Luyện tập trước camera"],
-            ].map(([id, title]) => (
-              <button
-                key={id}
-                type="button"
-                role="tab"
-                id={`practice-tab-${id}`}
-                aria-controls={`practice-panel-${id}`}
-                aria-selected={activeTab === id}
-                tabIndex={activeTab === id ? 0 : -1}
-                onClick={() => switchTab(id)}
-              >
-                {title}
-              </button>
-            ))}
-          </div>
-          <label className="practice-lesson">
-            <span className="practice-lesson__heading">
-              <span>Động tác đang luyện</span>
-              {lessons.length > 0 && (
-                <span className="ai-practice__progress-text">
-                  {index + 1} / {lessons.length}
+              [
+                "review",
+                "Ôn ký hiệu đã học",
+                "Ôn lại các ký hiệu quen thuộc và những câu cần củng cố.",
+              ],
+              [
+                "challenge",
+                "Thử thách theo trình độ",
+                "Thử các ký hiệu phù hợp với cấp độ hiện tại.",
+              ],
+            ].map(([value, title, description]) => (
+              <label key={value} className="practice-goal">
+                <input
+                  type="radio"
+                  name="practice-goal"
+                  value={value}
+                  checked={goal === value}
+                  onChange={() => setGoal(value)}
+                />
+                <span className="practice-goal__content">
+                  <span className={`practice-goal__icon is-${value}`}>
+                    {value === "review" ? (
+                      <BookOpen size={22} aria-hidden="true" />
+                    ) : (
+                      <Target size={22} aria-hidden="true" />
+                    )}
+                  </span>
+                  <GoalLandmarks />
+                  <strong>{title}</strong>
+                  <small>{description}</small>
+                  {value === "review" ? (
+                    overview && (
+                      <span className="practice-goal__context">
+                        {overview.needsReview > 0
+                          ? `Ưu tiên ${overview.needsReview} ký hiệu bạn cần củng cố.`
+                          : overview.learned > 0
+                            ? `Đã học ${overview.learned} ký hiệu · Sẵn sàng ôn tập`
+                            : "Bắt đầu với 3 ký hiệu giao tiếp cơ bản."}
+                      </span>
+                    )
+                  ) : (
+                    <span className="practice-goal__context">
+                      Phù hợp cấp độ: {level}
+                      {levelCode && ` (${levelCode})`}
+                    </span>
+                  )}
+                  <span className="practice-goal__perks">
+                    <small>
+                      <Clock3 size={14} aria-hidden="true" /> Khoảng 2 phút
+                    </small>
+                  </span>
                 </span>
-              )}
-            </span>
-            <select
-              value={index}
-              disabled={busy || loading || !lessons.length || session.status === "loading"}
-              onChange={(event) => select(Number(event.target.value))}
-            >
-              {lessons.map((item, i) => (
-                <option key={item} value={i}>
-                  {item}
-                </option>
-              ))}
-            </select>
-          </label>
-        </div>
-      </div>
-      <section
-        id="practice-panel-video"
-        role="tabpanel"
-        aria-labelledby="practice-tab-video"
-        hidden={activeTab !== "video"}
-        tabIndex={0}
-      >
-        {label && <SignSample key={label} label={label} videoRef={sample} />}
-        <div className="practice-controls practice-video-actions">
-          <button
-            className="practice-primary"
-            disabled={!label || loading}
-            onClick={() => {
-              switchTab("camera");
-              document.getElementById("practice-tab-camera")?.focus();
-            }}
-          >
-            Luyện tập trước camera
-          </button>
-        </div>
-      </section>
-      <section
-        className="practice-camera-panel"
-        id="practice-panel-camera"
-        role="tabpanel"
-        aria-labelledby="practice-tab-camera"
-        hidden={activeTab !== "camera"}
-        tabIndex={0}
-      >
-        <div className="ai-practice__left">
-          <CameraViewport
-            videoRef={cameraVideo}
-            lastFrame={lastFrame}
-            phase={phase}
-            countdown={countdown}
-            currentSign={label || "—"}
-            signLabel="Lượt thực hiện của bạn"
-            stream={stream}
-            framing={framing}
-            onFraming={onFraming}
-            cameraError={cameraError}
-            cameraOn={!!stream}
-            onOpenGuide={showSample}
-            onRetry={start}
-          />
-          <p className="practice-shortcut">
-            <kbd>Space</kbd>
-            <span>
-              Mở camera · Khi khung xanh: bắt đầu đếm ngược · Khi đang quay: chấm điểm. Phím tắt tạm
-              ngưng khi đếm ngược hoặc AI đang chấm.
-            </span>
-          </p>
-          <p className="practice-hint">
-            Giữ tay rõ trong khung hình và thực hiện trọn vẹn động tác. Nhấn “Chấm động tác” khi
-            hoàn thành (tối đa 15 giây).
-          </p>
-        </div>
-        <aside className="ai-practice__right">
-          <AiAnalyticsCard result={result} phase={phase} />
-          <AiFeedbackCard
-            feedback={
-              result?.status === "incorrect_label" || result?.recognition?.status === "mismatch"
-                ? [{ message: "Không khớp yêu cầu. Vui lòng thử lại." }]
-                : result?.feedback
-            }
-          />
-          {result ? (
-            <section
-              className={`practice-result ${passed ? "practice-result--passed" : ""}`}
-              aria-live="polite"
-            >
-              <span className="practice-result__eyebrow">
-                {passed ? "ĐÃ HOÀN THÀNH" : "CẦN THỬ LẠI"}
-              </span>
-              <h2>
-                {passed
-                  ? "Động tác đã đạt"
-                  : result?.status === "incorrect_label"
-                    ? "Không khớp yêu cầu. Vui lòng thử lại."
-                    : "Chưa thể xác nhận động tác"}
-              </h2>
-              {!passed && result?.status !== "incorrect_label" && (
-                <>
-                  <p>Hệ thống chưa ghi nhận động tác khớp với mẫu “{label}”.</p>
-                  <p>Hãy giữ tay rõ trong khung hình, thực hiện trọn vẹn động tác và thử lại.</p>
-                </>
-              )}
-              <div className="practice-actions">
-                {!passed && <button onClick={showSample}>Xem động tác mẫu</button>}
-                <button
-                  data-camera-action
-                  aria-keyshortcuts="Space"
-                  disabled={practiceUnavailable || session.status === "loading"}
-                  onClick={start}
-                >
-                  Thử lại
-                </button>
-                {passed && (
-                  <button
-                    className="practice-primary"
-                    disabled={session.status === "loading"}
-                    onClick={() => {
-                      select((index + 1) % lessons.length);
-                    }}
+                {goal === value && (
+                  <Check className="practice-goal__check" aria-hidden="true" size={20} />
+                )}
+              </label>
+            ))}
+          </fieldset>
+          <div className="practice-create">
+            <button className="practice-primary" type="button" onClick={create} disabled={pending}>
+              <Sparkles size={19} aria-hidden="true" />
+              {pending ? "Đang tạo đề luyện…" : "Tạo đề luyện 3 câu"}
+              {!pending && <ArrowRight size={18} aria-hidden="true" />}
+            </button>
+            <p>
+              <ShieldCheck size={16} aria-hidden="true" /> Tạo đề và mở camera đều miễn lượt.
+            </p>
+          </div>
+        </section>
+      )}
+      {showOverview && (
+        <dl className="practice-overview-strip" aria-label="Tóm tắt luyện tập với AI">
+          <div>
+            <dt>
+              <Flame size={19} aria-hidden="true" /> Chuỗi luyện AI
+            </dt>
+            <dd>
+              {overview?.streakDays > 0
+                ? `${overview.streakDays} ngày liên tiếp`
+                : overview
+                  ? "Chưa có chuỗi"
+                  : "—"}
+            </dd>
+          </div>
+          <div>
+            <dt>
+              <Target size={19} aria-hidden="true" /> Điểm động tác trung bình
+            </dt>
+            <dd>
+              {overview?.averageScore == null
+                ? "Chưa có điểm"
+                : `${overviewScore.format(overview.averageScore)} / 100`}
+            </dd>
+          </div>
+          <div>
+            <dt>
+              <Trophy size={19} aria-hidden="true" /> Thưởng luyện AI hôm nay
+            </dt>
+            <dd>{store?.wallet.earned ? "Đã nhận thưởng hôm nay" : "+30 điểm Cửa hàng"}</dd>
+            {store && !wallet.earned && <small>Cho clip đầu tiên được chấm hợp lệ.</small>}
+          </div>
+        </dl>
+      )}
+      {showOverview && overview && (
+        <section className="practice-history" aria-labelledby="practice-history">
+          <h2 id="practice-history">Lịch sử luyện gần đây</h2>
+          <ul>
+            {overview.recent.map((item, index) => {
+              const score = Math.round(item.score);
+              const passed = item.score >= 70;
+              return (
+                <li key={`${item.questionId}-${index}`} className="practice-history__card">
+                  <div
+                    className={`practice-history__score${passed ? "" : " is-review"}`}
+                    style={{ "--history-score": `${score}%` }}
+                    aria-label={`${score} trên 100 điểm`}
                   >
-                    Tiếp tục
+                    <strong aria-hidden="true">
+                      {score}
+                      <small>/100</small>
+                    </strong>
+                  </div>
+                  <div className="practice-history__details">
+                    <strong>{item.label}</strong>
+                    <span className={`practice-history__status${passed ? "" : " is-review"}`}>
+                      {passed ? "Đạt yêu cầu" : "Cần củng cố"}
+                    </span>
+                    {item.scoredAt && (
+                      <time dateTime={item.scoredAt}>
+                        {historyDate.format(new Date(item.scoredAt))}
+                      </time>
+                    )}
+                  </div>
+                  <button
+                    type="button"
+                    className="practice-secondary"
+                    aria-label={`Luyện lại ${item.label}`}
+                    disabled={pending}
+                    onClick={() => void retrySign(item.questionId)}
+                  >
+                    <RotateCcw size={15} aria-hidden="true" /> Luyện lại
+                  </button>
+                </li>
+              );
+            })}
+            {overview.recent.length < 3 && (
+              <li className="practice-history__card practice-history__card--empty">
+                <strong>
+                  {overview.recent.length ? "Thêm dấu ấn luyện tập" : "Chưa có lần luyện nào"}
+                </strong>
+                <p>Kết quả chấm tiếp theo sẽ xuất hiện tại đây.</p>
+                <button
+                  type="button"
+                  className="practice-secondary"
+                  onClick={create}
+                  disabled={pending}
+                >
+                  Thử ngay <ArrowRight size={16} aria-hidden="true" />
+                </button>
+              </li>
+            )}
+          </ul>
+        </section>
+      )}
+      {question && (
+        <div className="practice-room">
+          <aside className="practice-question" aria-labelledby="practice-question-title">
+            <p className="practice-step">
+              Câu {question.position + 1} / {exam.questions.length}
+            </p>
+            <div
+              className="practice-segments"
+              role="progressbar"
+              aria-label="Tiến độ đề luyện"
+              aria-valuemin={0}
+              aria-valuemax={exam.questions.length}
+              aria-valuenow={
+                exam.questions.filter((item) => item.skipped || item.result != null).length
+              }
+            >
+              {exam.questions.map((item) => (
+                <span
+                  key={item.id}
+                  className={
+                    item.skipped
+                      ? "is-skipped"
+                      : item.result?.form?.score >= 70
+                        ? "is-complete"
+                        : item.result != null
+                          ? "is-skipped"
+                          : item.id === question.id
+                            ? "is-current"
+                            : ""
+                  }
+                />
+              ))}
+            </div>
+            <blockquote className="practice-situation">
+              <MessageCircle size={19} aria-hidden="true" />
+              <div>
+                <strong>Tình huống</strong>
+                <p>{question.situation}</p>
+              </div>
+            </blockquote>
+            <div className="practice-prompt">
+              <span>Ký hiệu cần làm</span>
+              <h2 id="practice-question-title">{label}</h2>
+              <p>Quan sát hướng lòng bàn tay và chuyển động trong video mẫu trước khi quay.</p>
+            </div>
+            <details
+              key={question.id}
+              ref={sampleGuide}
+              className={needsRetake ? "practice-sample--recommended" : undefined}
+            >
+              <summary
+                className="practice-demo-preview"
+                onClick={() => {
+                  const details = sampleGuide.current;
+                  if (details && !details.open) {
+                    details
+                      .querySelector("video")
+                      ?.play()
+                      .catch(() => {});
+                  }
+                }}
+              >
+                {signSamplePoster(label) && <img src={signSamplePoster(label)} alt="" />}
+                <span className="practice-demo-preview__play">
+                  <Play size={20} aria-hidden="true" />
+                </span>
+                <span>Xem gợi ý và video mẫu</span>
+              </summary>
+              <SignSample key={label} label={label} />
+            </details>
+          </aside>
+          <section className="practice-stage" aria-label="Khu vực quay và chấm clip">
+            {phase !== "recorded" && !review && (
+              <CameraViewport
+                videoRef={cameraVideo}
+                lastFrame={lastFrame}
+                phase={phase}
+                countdown={countdown}
+                currentSign={label}
+                signLabel="Lượt thực hiện của bạn"
+                stream={stream}
+                framing={framing}
+                onFraming={onFraming}
+                cameraError={cameraError}
+                cameraOn={!!stream}
+                onRetry={start}
+                captureAction={
+                  cameraControl && (
+                    <button
+                      className="practice-primary"
+                      type="button"
+                      disabled={disabled || busy}
+                      onClick={onAction}
+                    >
+                      {action}
+                    </button>
+                  )
+                }
+                openCameraAction={
+                  phase === "idle" && !cameraError ? (
+                    <button
+                      className="practice-primary practice-camera-cta"
+                      type="button"
+                      onClick={start}
+                      disabled={unavailable}
+                    >
+                      <Camera size={20} aria-hidden="true" />
+                      Mở camera
+                    </button>
+                  ) : null
+                }
+                onOpenGuide={() => {
+                  if (sampleGuide.current) {
+                    sampleGuide.current.open = true;
+                    sampleGuide.current.querySelector("summary")?.focus();
+                  }
+                }}
+              />
+            )}
+
+            {phase === "recorded" && clip && (
+              <video
+                className="practice-review-video"
+                src={clipUrl}
+                aria-label="Xem lại clip vừa quay"
+                controls
+                playsInline
+              />
+            )}
+            {review && (
+              <section
+                className={`practice-feedback ${needsRetake ? "practice-feedback--retake" : passed ? "practice-feedback--passed" : "practice-feedback--warm"}`}
+                aria-live="polite"
+              >
+                <div className="practice-feedback__diagnosis">
+                  {needsRetake ? (
+                    <div className="practice-feedback__alert">
+                      <span className="practice-feedback__alert-icon" aria-hidden="true">
+                        <TriangleAlert size={21} />
+                      </span>
+                      <div>
+                        <h2>Cần quay lại</h2>
+                        <p>AI chưa nhận diện đủ động tác. Hãy thử lại nhé!</p>
+                      </div>
+                      <span className="practice-feedback__credit">
+                        <ShieldCheck
+                          size={16}
+                          className="practice-feedback__shield"
+                          aria-hidden="true"
+                        />{" "}
+                        Không trừ lượt
+                      </span>
+                    </div>
+                  ) : passed ? (
+                    <div className="practice-win">
+                      <span className="practice-win__icon" aria-hidden="true">
+                        <Trophy size={23} />
+                      </span>
+                      <div>
+                        <h2>Đạt yêu cầu</h2>
+                        <p>
+                          {result.status === "correct"
+                            ? `AI đã nhận ra ký hiệu “${label}” của bạn.`
+                            : `Bạn đã đạt điểm yêu cầu cho ký hiệu “${label}”.`}
+                        </p>
+                      </div>
+                      {rewardPoints > 0 && (
+                        <span className="practice-reward practice-win__reward" ref={rewardBadge}>
+                          <Coins size={16} aria-hidden="true" /> +{rewardPoints} điểm thưởng
+                        </span>
+                      )}
+                    </div>
+                  ) : (
+                    <h2>Cần cải thiện</h2>
+                  )}
+                  {passed && (
+                    <div key={clipUrl} className="practice-celebration" aria-hidden="true">
+                      {Array.from({ length: 8 }, (_, i) => (
+                        <i key={i} style={{ "--piece": i }} />
+                      ))}
+                    </div>
+                  )}
+                  {scored && (
+                    <p>
+                      <strong>Điểm làm tốt.</strong>{" "}
+                      {result.status === "correct"
+                        ? "AI nhận ra đúng ký hiệu."
+                        : "Bạn đã hoàn thành và gửi được clip."}
+                    </p>
+                  )}
+                  {!needsRetake && (
+                    <p>
+                      <strong>Điều cần thử.</strong> {diagnosis}
+                    </p>
+                  )}
+                  {passed && (
+                    <aside className="practice-next-tip">
+                      <strong>Gợi ý tiếp theo</strong>
+                      <p>
+                        Thử thực hiện lại “{label}” trong cùng tình huống. Duy trì ánh mắt và biểu
+                        cảm tự nhiên để người xem dễ hiểu ngữ cảnh.
+                      </p>
+                    </aside>
+                  )}
+                  {needsRetake && (
+                    <section
+                      className="practice-retake-guide"
+                      aria-labelledby="practice-retake-tips"
+                    >
+                      <h3 id="practice-retake-tips">Mẹo để AI nhận diện chuẩn xác</h3>
+                      <ul className="practice-retake-tips">
+                        <li>
+                          <span className="practice-retake-tips__icon">
+                            <Sun size={20} aria-hidden="true" />
+                          </span>
+                          <div>
+                            <strong>Ánh sáng</strong>
+                            <p>Đứng nơi đủ sáng, tránh ngược sáng sau lưng.</p>
+                          </div>
+                        </li>
+                        <li>
+                          <span className="practice-retake-tips__icon">
+                            <Hand size={20} aria-hidden="true" />
+                          </span>
+                          <div>
+                            <strong>Khung hình</strong>
+                            <p>Giữ trọn khuôn mặt và hai bàn tay trong vùng nét đứt.</p>
+                          </div>
+                        </li>
+                        <li>
+                          <span className="practice-retake-tips__icon">
+                            <Clock3 size={20} aria-hidden="true" />
+                          </span>
+                          <div>
+                            <strong>Nhịp độ</strong>
+                            <p>Thực hiện dứt khoát và giữ tư thế 2–3 giây.</p>
+                          </div>
+                        </li>
+                      </ul>
+                    </section>
+                  )}
+                  {!passed && !needsRetake && (
+                    <ul className="practice-checklist">
+                      <li>Đứng ở nơi đủ ánh sáng.</li>
+                      <li>Giữ mặt và hai bàn tay trong khung hình.</li>
+                      <li>Thực hiện trọn vẹn động tác, khoảng 2–3 giây.</li>
+                    </ul>
+                  )}
+                </div>
+                <AiAnalyticsCard result={result} phase={phase} showRadar={passed} />
+              </section>
+            )}
+            {phase !== "idle" && !cameraControl && (
+              <div
+                className={`practice-actions${needsRetake ? " practice-actions--retake" : passed && review ? " practice-actions--win" : ""}`}
+                aria-live="polite"
+              >
+                <button
+                  className="practice-primary"
+                  type="button"
+                  disabled={disabled || busy || (phase === "recorded" && !clip)}
+                  onClick={onAction}
+                >
+                  {needsRetake && <RotateCcw size={17} aria-hidden="true" />}
+                  {action}
+                  {passed && review && <ArrowRight size={17} aria-hidden="true" />}
+                </button>
+                {needsRetake && graded && (
+                  <button
+                    className="practice-secondary"
+                    type="button"
+                    disabled={pending}
+                    onClick={advance}
+                  >
+                    {nextAction} <ArrowRight size={16} aria-hidden="true" />
+                  </button>
+                )}
+                {review && !graded && (
+                  <button
+                    className="practice-secondary"
+                    type="button"
+                    disabled={pending}
+                    onClick={() => advance(true)}
+                  >
+                    {question.position + 1 < exam.questions.length
+                      ? `Bỏ qua, sang câu ${question.position + 2}`
+                      : "Bỏ qua, xem tổng kết"}
+                    <ArrowRight size={16} aria-hidden="true" />
+                  </button>
+                )}
+                {review && graded && !needsRetake && (
+                  <div>
+                    <button
+                      className="practice-secondary"
+                      type="button"
+                      disabled={pending || unavailable}
+                      onClick={start}
+                    >
+                      Quay lại câu này
+                    </button>
+                    <small>Clip mới chấm thành công dùng thêm 1 lượt.</small>
+                  </div>
+                )}
+                {phase === "recorded" && !uncertain && (
+                  <button
+                    className="practice-secondary"
+                    type="button"
+                    onClick={start}
+                    disabled={unavailable}
+                  >
+                    Quay lại clip
                   </button>
                 )}
               </div>
-            </section>
-          ) : (
-            <section className="practice-controls">
-              <button
-                data-camera-action
-                aria-keyshortcuts="Space"
-                className="practice-primary"
-                disabled={
-                  phase === "preview"
-                    ? !framing?.ready
-                    : phase !== "recording" &&
-                      (busy ||
-                        loading ||
-                        !label ||
-                        practiceUnavailable ||
-                        session.status === "loading")
-                }
-                onClick={
-                  phase === "recording" ? stop : phase === "preview" ? beginCountdown : start
-                }
+            )}
+          </section>
+        </div>
+      )}
+      {completed && (
+        <section className="practice-setup practice-summary" aria-labelledby="practice-summary">
+          <div className="practice-summary__hero">
+            <div className="practice-summary__ring">
+              <svg viewBox="0 0 148 148" aria-hidden="true">
+                <circle cx="74" cy="74" r="63" />
+                {completedCount > 0 && (
+                  <circle
+                    className="practice-summary__ring-fill"
+                    cx="74"
+                    cy="74"
+                    r="63"
+                    pathLength="100"
+                    strokeDasharray={`${(100 * completedCount) / exam.questions.length} 100`}
+                  />
+                )}
+              </svg>
+              <span>
+                <strong>
+                  {completedCount} / {exam.questions.length}
+                </strong>
+                <small>Câu hoàn thành</small>
+              </span>
+            </div>
+            <span className="practice-summary__badge">
+              {needsReview.length === 0 ? (
+                <Trophy size={17} aria-hidden="true" />
+              ) : (
+                <Sprout size={17} aria-hidden="true" />
+              )}
+              {title}
+            </span>
+            <div className="practice-summary__burst" aria-hidden="true">
+              {SUMMARY_CONFETTI.map((style, index) => (
+                <i key={index} style={style} />
+              ))}
+            </div>
+            <div className="practice-summary__confetti" aria-hidden="true">
+              <i />
+              <i />
+              <i />
+              <i />
+              <i />
+              <i />
+              <Sparkles className="practice-summary__star is-left" size={24} />
+              <Sparkles className="practice-summary__star is-right" size={23} />
+              <svg className="practice-summary__ribbon" viewBox="0 0 34 24" fill="none">
+                <path
+                  d="M3 16c6-17 11 11 17 0S29 4 32 9"
+                  stroke="currentColor"
+                  strokeWidth="2.2"
+                  strokeLinecap="round"
+                />
+              </svg>
+            </div>
+            <h2 id="practice-summary">Tổng kết phiên luyện</h2>
+            {points > 0 && (
+              <span className="practice-reward practice-summary__reward">
+                <Coins size={18} aria-hidden="true" /> +{points} điểm Cửa hàng
+              </span>
+            )}
+          </div>
+          <dl className="practice-summary__stats">
+            <div>
+              <dt>Điểm trung bình</dt>
+              <span className="practice-summary__stat-icon is-mint" aria-hidden="true">
+                <Target size={20} />
+              </span>
+              <dd>
+                {exam.stats?.averageScore == null
+                  ? "—"
+                  : `${Math.round(exam.stats.averageScore)} / 100`}
+              </dd>
+            </div>
+            <div>
+              <dt>Số lượt AI đã dùng</dt>
+              <span className="practice-summary__stat-icon is-violet" aria-hidden="true">
+                <Zap size={20} />
+              </span>
+              <dd>{exam.stats?.attemptsUsed == null ? "—" : `${exam.stats.attemptsUsed} lượt`}</dd>
+              {exam.questions.some((item) => item.skipped) && (
+                <small>Bỏ qua câu không trừ lượt.</small>
+              )}
+            </div>
+            <div>
+              <dt>Điểm thưởng nhận được</dt>
+              <span className="practice-summary__stat-icon is-amber" aria-hidden="true">
+                <Coins size={20} />
+              </span>
+              <dd>{exam.stats?.rewardPoints == null ? "—" : `+${exam.stats.rewardPoints} điểm`}</dd>
+            </div>
+          </dl>
+          <aside className="practice-summary__coach">
+            <Sparkles size={22} aria-hidden="true" />
+            <div>
+              <strong>Lời khuyên từ Gia sư AI</strong>
+              <p>
+                {needsReview.length
+                  ? `Lần tới, hãy mở video mẫu của “${needsReview[0].label}” trước khi quay.`
+                  : "Bạn đã thực hiện đúng cả đề. Hãy thử mục tiêu Thử thách theo trình độ ở đề tiếp theo."}
+              </p>
+            </div>
+          </aside>
+          <ul className="practice-summary__results">
+            {exam.questions.map((item) => (
+              <li
+                key={item.id}
+                className={item.result?.form?.score >= 70 ? "is-passed" : undefined}
               >
-                {phase === "processing"
-                  ? "AI đang chấm động tác…"
-                  : phase === "recording"
-                    ? "Chấm động tác"
-                    : phase === "countdown"
-                      ? `Chuẩn bị · ${countdown}`
-                      : phase === "starting"
-                        ? "Đang mở camera…"
-                        : phase === "preview"
-                          ? framing?.ready
-                            ? "Sẵn sàng · Đếm ngược 3 giây"
-                            : "Căn chỉnh đến khi khung xanh"
-                          : "Mở camera"}
+                <div className="practice-summary__row">
+                  <span className="practice-summary__question">
+                    <span className="practice-summary__question-number">
+                      <span className="sr-only">Câu </span>
+                      {item.position + 1}
+                    </span>
+                    <strong>{item.label}</strong>
+                  </span>
+                  <span
+                    className={`practice-summary__state${item.result?.form?.score >= 70 ? " is-passed" : ""}`}
+                  >
+                    {item.skipped ? (
+                      <>
+                        <SkipForward size={15} aria-hidden="true" /> Đã bỏ qua
+                      </>
+                    ) : item.result?.form?.score >= 70 ? (
+                      <>
+                        <Check size={15} aria-hidden="true" /> Đạt yêu cầu ·{" "}
+                        {Math.round(item.result.form.score)}đ
+                      </>
+                    ) : (
+                      "Cần ôn thêm"
+                    )}
+                  </span>
+                </div>
+                <div className="practice-summary__media">
+                  {item.rewardPoints > 0 && (
+                    <span className="practice-summary__row-reward">
+                      <Coins size={14} aria-hidden="true" /> +{item.rewardPoints} điểm
+                    </span>
+                  )}
+                  <details className="practice-summary__sample">
+                    <summary>Xem mẫu</summary>
+                    <SignSample label={item.label} />
+                  </details>
+                  {(item.skipped || !replays[item.id]) && (
+                    <button
+                      type="button"
+                      disabled={pending}
+                      className={`practice-secondary practice-summary__followup${item.result?.form?.score >= 70 ? " practice-summary__retry--quiet" : ""}`}
+                      aria-label={`Luyện lại ${item.label}`}
+                      onClick={() =>
+                        updateExam("/api/v1/ai-practice", { goal: "retry", retryQuestion: item.id })
+                      }
+                    >
+                      <RotateCcw size={15} aria-hidden="true" /> Luyện lại
+                    </button>
+                  )}
+                  {replays[item.id] && (
+                    <details
+                      className={
+                        item.skipped
+                          ? "practice-summary__extra-replay"
+                          : "practice-summary__followup"
+                      }
+                    >
+                      <summary>Xem lại clip của bạn</summary>
+                      <ReplayClip video={replays[item.id]} label={item.label} />
+                    </details>
+                  )}
+                </div>
+              </li>
+            ))}
+          </ul>
+          <div className="practice-actions practice-summary__actions">
+            <button
+              className="practice-primary"
+              type="button"
+              disabled={pending}
+              onClick={() => {
+                dismissedExam.current = exam.id;
+                setExam(null);
+                setReplays({});
+              }}
+            >
+              <Sparkles size={17} aria-hidden="true" /> Tạo đề mới
+            </button>
+            <button
+              className="practice-secondary practice-summary__share"
+              type="button"
+              onClick={() => summaryShare.current?.showModal()}
+            >
+              <Share2 size={16} aria-hidden="true" /> Chia sẻ thành tích
+            </button>
+            <Link className="practice-secondary" to="/learning-path">
+              Về bài học
+            </Link>
+          </div>
+          <dialog
+            ref={summaryShare}
+            className="practice-share-dialog"
+            aria-labelledby="practice-share-title"
+          >
+            <h2 id="practice-share-title">Chia sẻ thành tích</h2>
+            <div className="practice-share-dialog__preview">
+              <p>SignMate · Luyện tập với AI</p>
+              <strong>{title}</strong>
+              <p>
+                {completedCount} / {exam.questions.length} câu hoàn thành
+              </p>
+              {average != null && <p>Điểm trung bình {Math.round(average)} / 100</p>}
+              {points > 0 && <p>+{points} điểm thưởng</p>}
+            </div>
+            <div className="practice-actions">
+              <button className="practice-primary" type="button" onClick={downloadAchievement}>
+                <Download size={17} aria-hidden="true" /> Tải ảnh
               </button>
-              <button onClick={showSample} disabled={!label}>
-                Xem động tác mẫu
-              </button>
-            </section>
-          )}
-        </aside>
-      </section>
-    </div>
+              <form method="dialog">
+                <button className="practice-secondary">Đóng</button>
+              </form>
+            </div>
+          </dialog>
+        </section>
+      )}
+    </section>
   );
 }

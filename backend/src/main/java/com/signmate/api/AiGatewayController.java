@@ -1,5 +1,6 @@
 package com.signmate.api;
 
+import com.signmate.service.AiServiceHttp;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
@@ -15,7 +16,6 @@ import org.springframework.context.annotation.Profile;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.MediaType;
-import org.springframework.http.client.SimpleClientHttpRequestFactory;
 import org.springframework.http.client.MultipartBodyBuilder;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
@@ -58,9 +58,7 @@ public class AiGatewayController {
     ) {
         this.handsign = handsign.replaceAll("/+$", "");
         this.vsl = vsl.replaceAll("/+$", "");
-        var factory = new SimpleClientHttpRequestFactory();
-        factory.setConnectTimeout(Duration.ofSeconds(5));
-        factory.setReadTimeout(Duration.ofSeconds(110));
+        var factory = AiServiceHttp.requestFactory(Duration.ofSeconds(5), Duration.ofSeconds(110));
         client = RestClient.builder().requestFactory(factory).build();
     }
 
