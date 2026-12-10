@@ -15,7 +15,7 @@ Nếu nhóm đã có máy chủ SignMate, mở `http://<IP-máy-chủ>:3080` tro
 
 ### 1. Tải mã nguồn và mở Docker Desktop
 
-Đăng nhập GitHub bằng tài khoản được cấp quyền vào repo riêng tư. Mở Docker Desktop ở chế độ **Linux containers**. Sau đó chạy trong PowerShell:
+Mở Docker Desktop ở chế độ **Linux containers**. Sau đó chạy trong PowerShell:
 
 ```powershell
 git clone https://github.com/ThankTran/SignMate.git
@@ -80,6 +80,7 @@ $env:BUILDX_BUILDER = "signmate-builder"
 docker compose -p signmate config --quiet
 if ($LASTEXITCODE -ne 0) { throw "Cấu hình Compose chưa hợp lệ." }
 docker compose -p signmate up -d --build
+docker compose -p signmate ps
 ```
 
 `signmate-builder` tránh lỗi `exec /bin/sh: exec format error` đã gặp với builder mặc định trên máy DEMO. Lần build đầu có thể mất vài phút hoặc lâu hơn do phải tải thư viện AI.
@@ -166,6 +167,14 @@ Sau khi lên Preview, thử tải trực tiếp một trang con, mở `/vsl/heal
 - GitHub Actions build frontend bằng cấu hình Vercel, chạy Maven `verify` và chạy kiểm thử HandSign/VSL trên CPU khi có push hoặc pull request vào `main`.
 - Vercel tiếp tục deploy tự động từ `main`. Sau khi Vercel báo deploy Production thành công, workflow **SignMate Production smoke** kiểm tra trang chủ, xác thực Spring Boot, VSL và HandSign trên domain công khai. Có thể chạy lại từ **GitHub → Actions → SignMate Production smoke → Run workflow**.
 - Để chặn phát hành khi CI lỗi, chọn ba check của **SignMate CI** trong **Vercel → Settings → Deployment Checks** sau khi GitHub đã ghi nhận lần chạy đầu. **Production smoke** chạy sau deploy và báo lỗi API.
+
+## Sử dụng SignMate
+
+1. Mở SignMate ở địa chỉ `http://localhost:3080`, chọn **Đăng ký miễn phí**, rồi đăng nhập và hoàn tất thiết lập hồ sơ.
+2. Trong **Lộ trình học**, chọn bài phù hợp để xem ký hiệu mẫu và làm bài tập. Bạn có thể quay lại lộ trình để theo dõi tiến độ.
+3. Mở **Luyện tập với AI**, chọn **Luyện tập trước camera** và cấp quyền camera cho trình duyệt. Chọn ký hiệu và đưa tay vào khung hình để nhận phản hồi.
+4. Trong **Dịch ký hiệu VSL**, nhập nội dung tiếng Việt hoặc chọn từ vựng có sẵn để xem video ký hiệu tương ứng.
+5. Trong **Bạn bè**, tìm người dùng khác, gửi lời mời kết bạn và bắt đầu cuộc gọi video để luyện giao tiếp. Cấp quyền camera và micro khi trình duyệt yêu cầu.
 
 ## Giấy phép
 
