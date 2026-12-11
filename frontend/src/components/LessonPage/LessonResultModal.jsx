@@ -1,12 +1,14 @@
+import { useNavigate } from "react-router-dom";
 import { useProgress } from "../../hooks/useProgress";
 import Modal from "../ui/Modal";
-import { ArrowRight, Check, Clock3, RotateCcw, Trophy, X } from "lucide-react";
+import { ArrowRight, Check, Clock3, RotateCcw, Sparkles, Trophy, X } from "lucide-react";
 
 import "./LessonResultModal.css";
 
 const XP_SEGMENTS = 10;
 
 const LessonResultModal = ({ lessonId, summary, onClose, onRetake, onNext }) => {
+  const navigate = useNavigate();
   const progress = useProgress();
   const lesson = progress.lessons.find((row) => row.id === Number(lessonId));
   const result = summary || progress.lessonResults[lessonId] || {};
@@ -153,6 +155,15 @@ const LessonResultModal = ({ lessonId, summary, onClose, onRetake, onNext }) => 
         >
           <RotateCcw size={16} strokeWidth={2.4} />
           Luyện tập lại
+        </button>
+
+        <button
+          type="button"
+          className="lrm__retake"
+          onClick={() => navigate(`/learning-path/lesson/${lessonId}/practice`)}
+        >
+          <Sparkles size={16} strokeWidth={2.2} />
+          Bài luyện tập đa dạng
         </button>
 
         {passed && (

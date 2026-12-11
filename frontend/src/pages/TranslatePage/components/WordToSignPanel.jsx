@@ -175,23 +175,24 @@ export default function WordToSignPanel({ draftWord = "", onDraftChange }) {
                 <X size={16} />
               </button>
             )}
-            <button
-              type="button"
-              className="w2s-panel__submit-btn"
-              onClick={() => handleTranslate()}
-              disabled={isLoading || !inputWord.trim()}
-              aria-label="Dịch sang ký hiệu"
-            >
-              {isLoading ? (
-                <Loader2 size={16} className="animate-spin" />
-              ) : (
-                <>
-                  Dịch ký hiệu
-                  <ArrowRight size={16} />
-                </>
-              )}
-            </button>
           </div>
+
+          <button
+            type="button"
+            className="w2s-panel__submit-btn"
+            onClick={() => handleTranslate()}
+            disabled={isLoading || !inputWord.trim()}
+            aria-label="Dịch sang ký hiệu"
+          >
+            {isLoading ? (
+              <Loader2 size={16} className="animate-spin" />
+            ) : (
+              <>
+                Dịch ký hiệu
+                <ArrowRight size={16} />
+              </>
+            )}
+          </button>
 
           {/* Autocomplete suggestions dropdown */}
           {suggestions.length > 0 && (

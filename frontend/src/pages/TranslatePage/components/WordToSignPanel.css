@@ -60,6 +60,7 @@
 
 .w2s-panel__input {
   flex: 1;
+  min-width: 0;
   border: none;
   background: transparent;
   font-size: 1rem;
@@ -82,15 +83,17 @@
 }
 
 .w2s-panel__submit-btn {
+  align-self: flex-start;
   background-color: var(--color-teal-500, #1d9e75);
   color: #ffffff;
   border: none;
   border-radius: var(--radius-sm, 8px);
-  padding: 8px 16px;
+  padding: 10px 18px;
   font-size: 0.875rem;
   font-weight: 600;
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 6px;
   cursor: pointer;
   transition: background-color var(--duration-fast, 120ms);
@@ -331,6 +334,25 @@
 @media (max-width: 900px) {
   .w2s-panel {
     grid-template-columns: 1fr;
-    gap: var(--space-5, 24px);
+    gap: var(--space-4, 16px);
+  }
+}
+@media (max-width: 640px) {
+  .w2s-panel__input-box {
+    padding: 2px 10px;
+    gap: 6px;
+  }
+  .w2s-panel__input {
+    font-size: 0.875rem;
+    padding: 5px 0;
+  }
+  .w2s-panel__submit-btn {
+    width: 100%;
+    min-height: 42px;
+    padding: 8px 14px;
+  }
+  .w2s-panel__example-chip {
+    min-height: 38px;
+    padding: 6px 12px;
   }
 }

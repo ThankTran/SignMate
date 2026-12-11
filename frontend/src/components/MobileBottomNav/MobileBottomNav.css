@@ -1,0 +1,87 @@
+.mobile-bottom-nav {
+  display: none;
+}
+
+@media (max-width: 768px) {
+  .mobile-bottom-nav {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 90;
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    align-items: center;
+    padding: 6px 6px calc(6px + env(safe-area-inset-bottom, 0px));
+    background: color-mix(in srgb, var(--color-neutral-50) 94%, white);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-top: 1px solid var(--color-neutral-200);
+    box-shadow: 0 -4px 20px color-mix(in srgb, var(--color-neutral-900) 6%, transparent);
+  }
+
+  /* Hide bottom nav during active video call room */
+  body:has(.vc-stage-call) .mobile-bottom-nav {
+    display: none;
+  }
+
+  .mobile-bottom-nav__item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    min-width: 44px;
+    min-height: 50px;
+    padding: 4px 2px;
+    border: none;
+    border-radius: 12px;
+    background: transparent;
+    color: var(--color-neutral-600);
+    text-decoration: none;
+    font-family: var(--font-family-main);
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+    transition: color var(--duration-fast) var(--ease-standard),
+      transform var(--duration-fast) var(--ease-standard);
+  }
+
+  .mobile-bottom-nav__item:active {
+    transform: scale(0.94);
+  }
+
+  .mobile-bottom-nav__icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 28px;
+    border-radius: 9999px;
+    transition: background-color var(--duration-fast) var(--ease-standard),
+      color var(--duration-fast) var(--ease-standard);
+  }
+
+  .mobile-bottom-nav__label {
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 1.15;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 100%;
+  }
+
+  .mobile-bottom-nav__item--active {
+    color: var(--color-teal-800);
+  }
+
+  .mobile-bottom-nav__item--active .mobile-bottom-nav__icon {
+    background: var(--color-teal-50);
+    color: var(--color-teal-700);
+  }
+
+  .mobile-bottom-nav__item--active .mobile-bottom-nav__label {
+    font-weight: 700;
+  }
+}

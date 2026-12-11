@@ -1,4 +1,5 @@
 import TheoryPreview from "./TheoryPreview";
+import PostLessonPracticePage from "./PostLessonPracticePage";
 import { useTheoryPreview } from "../../hooks/useTheoryPreview";
 import { uuid } from "../../utils/uuid";
 import { useProgress } from "../../hooks/useProgress";
@@ -8,6 +9,7 @@ import { useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { Hand } from "lucide-react";
 import { signIcons as ICONS } from "../../utils/signIcons";
 import { useBeforeUnload } from "../../hooks/useBeforeUnload";
+import { useMediaQuery } from "../../hooks/useMediaQuery";
 import "./LessonPage.css";
 import LessonTopNav from "../../components/LessonPage/LessonTopNav";
 import MediaView from "../../components/LessonPage/MediaView";
@@ -21,11 +23,14 @@ import { learningApi } from "../../services/api";
 import { checkLessonAnswer, finishLesson } from "../../services/lessonApi";
 import LearningAccessGuard from "../../components/LearningAccessGuard";
 
+const AUTO_ADVANCE_SECONDS = 15;
+
 export function LessonSession({
   lesson,
   checkAnswer = checkLessonAnswer,
   finishAttempt = finishLesson,
 }) {
+  const isMobile = useMediaQuery("(max-width:768px)");
   const { recordLesson, retry } = useProgress();
   const toast = useToast();
   const navigate = useNavigate();
@@ -38,10 +43,12 @@ export function LessonSession({
   const [questionIndex, setQuestionIndex] = useState(0);
   const [summary, setSummary] = useState(null);
   const [error, setError] = useState(null);
+  const [autoAdvanceLeft, setAutoAdvanceLeft] = useState(null);
 
   useBeforeUnload(!summary);
 
   const busy = useRef(false);
+  const advanceRef = useRef(null);
   const [questions] = useState(() =>
     lesson.questions.map((q) => {
       const options = [...q.options];
@@ -65,8 +72,8 @@ export function LessonSession({
   };
   const isLast = questionIndex === lesson.questions.length - 1;
 
-  async function handleCheck() {
-    if (!selected || result || busy.current) {
+  async function handleCheck(optionId = selected) {
+    if (!optionId || result || busy.current) {
       return;
     }
 
@@ -78,7 +85,7 @@ export function LessonSession({
       const answer = await checkAnswer({
         lessonId: lesson.id,
         questionId: raw.id,
-        selectedOptionId: selected,
+        selectedOptionId: optionId,
         userSessionId: sessionId,
       });
 
@@ -147,8 +154,32 @@ export function LessonSession({
     setQuestionIndex((i) => i + 1);
     setSelected(null);
     setResult(null);
+    setAutoAdvanceLeft(null);
     setError(null);
   }
+
+  advanceRef.current = advance;
+  const autoAdvanceActive = isMobile && Boolean(result) && !summary && hearts > 0;
+
+  useEffect(() => {
+    if (!autoAdvanceActive) {
+      return;
+    }
+
+    const deadline = Date.now() + AUTO_ADVANCE_SECONDS * 1000;
+
+    const timer = setInterval(() => {
+      const remaining = Math.max(0, Math.ceil((deadline - Date.now()) / 1000));
+      setAutoAdvanceLeft(remaining);
+
+      if (remaining <= 0) {
+        clearInterval(timer);
+        advanceRef.current?.();
+      }
+    }, 250);
+
+    return () => clearInterval(timer);
+  }, [autoAdvanceActive]);
 
   function retake() {
     if (busy.current) {
@@ -222,7 +253,7 @@ export function LessonSession({
           <button
             type="button"
             disabled={checking}
-            onClick={result && isLast ? complete : handleCheck}
+            onClick={result && isLast ? complete : () => handleCheck()}
           >
             Thử lại
           </button>
@@ -235,8 +266,11 @@ export function LessonSession({
           selected={selected}
           result={result}
           onSelect={(id) => {
-            if (!result && !checking) {
+            if (!result && !checking && !busy.current) {
               setSelected(id);
+              if (isMobile) {
+                handleCheck(id);
+              }
             }
           }}
         />
@@ -246,6 +280,8 @@ export function LessonSession({
         selected={selected}
         result={result}
         checking={checking}
+        isMobile={isMobile}
+        autoAdvanceLeft={autoAdvanceActive ? (autoAdvanceLeft ?? AUTO_ADVANCE_SECONDS) : null}
         questionIndex={questionIndex + 1}
         totalQuestions={lesson.questions.length}
         remainingQuestions={lesson.questions.length - questionIndex - 1}
@@ -300,11 +336,5 @@ export default function LessonPage() {
     return <TheoryPreview key={lessonId} lesson={data} />;
   }
 
-  if (!data.questions?.length) {
-    return (
-      <p role="status">Bài học đang được cập nhật. Vui lòng quay lại lộ trình để chọn bài khác.</p>
-    );
-  }
-
-  return <LessonSession key={lessonId} lesson={data} />;
+  return <PostLessonPracticePage key={lessonId} embeddedLesson={data} />;
 }

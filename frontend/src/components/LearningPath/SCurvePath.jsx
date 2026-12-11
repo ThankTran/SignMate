@@ -205,6 +205,7 @@ const SCurvePath = () => {
   const { isDone } = useTheoryPreview();
   const containerRef = useRef(null);
   const activeRef = useRef(null);
+  const hasAutoScrolledRef = useRef(false);
 
   const [containerWidth, setContainerWidth] = useState(640);
   const [isMobile, setIsMobile] = useState(false);
@@ -241,6 +242,16 @@ const SCurvePath = () => {
     (step) => step.status === "active" || step.status === "unlocked",
   );
   const activeLessonId = activeLesson?.id;
+
+  // Auto-center the next active lesson when opening the Learning Path tab
+  useEffect(() => {
+    if (hasAutoScrolledRef.current || !activeLessonId || !activeRef.current) return undefined;
+    const timer = setTimeout(() => {
+      hasAutoScrolledRef.current = true;
+      activeRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
+    }, 80);
+    return () => clearTimeout(timer);
+  }, [activeLessonId]);
 
   // Track if active lesson is scrolled out of viewport for Jump button
   useEffect(() => {

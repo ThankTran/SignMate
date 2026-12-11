@@ -317,6 +317,17 @@
   .practice-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 600px) {
+  .practice-page {
+    padding: var(--space-4) var(--page-gutter, 16px);
+  }
+  .practice-hero {
+    padding: 1.1rem;
+    margin-bottom: 1.1rem;
+    border-radius: 1.1rem;
+  }
+  .practice-art {
+    min-height: 7.5rem;
+  }
   .practice-grid, .practice-review__item { grid-template-columns: minmax(0, 1fr); }
   .practice-history__item p { text-align: start; flex: 1 0 100%; }
   .practice-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }

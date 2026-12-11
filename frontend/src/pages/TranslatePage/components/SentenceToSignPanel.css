@@ -358,6 +358,17 @@
 @media (max-width: 900px) {
   .s2s-panel {
     grid-template-columns: 1fr;
-    gap: var(--space-5, 24px);
+    gap: var(--space-4, 16px);
+  }
+}
+@media (max-width: 640px) {
+  .s2s-panel__input-actions {
+    flex-wrap: wrap;
+  }
+  .s2s-panel__insert-btn,
+  .s2s-panel__submit-btn {
+    flex: 1 1 auto;
+    justify-content: center;
+    min-height: 44px;
   }
 }

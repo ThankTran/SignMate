@@ -553,6 +553,19 @@
 @media (max-width: 900px) {
   .v2w-panel {
     grid-template-columns: 1fr;
-    gap: var(--space-5, 24px);
+    gap: var(--space-4, 16px);
+  }
+}
+@media (max-width: 640px) {
+  .v2w-panel__file-info {
+    flex-wrap: wrap;
+  }
+  .v2w-panel__file-actions {
+    width: 100%;
+    justify-content: flex-end;
+  }
+  .v2w-panel__action-btn {
+    min-height: 40px;
+    padding: 8px 12px;
   }
 }

@@ -220,20 +220,25 @@ button.lesson-topnav__segment:hover {
   .lesson-topnav {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
-    gap: var(--space-2);
+    gap: var(--space-1);
+    min-height: auto;
+    padding: var(--space-2) var(--space-3);
   }
   .lesson-topnav__title {
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-    width: 100%;
+    display: none;
   }
   .lesson-topnav__right {
     flex-wrap: nowrap;
     width: 100%;
+    justify-content: space-between;
   }
   .lesson-topnav__center {
     width: 100%;
     order: 3;
+    gap: var(--space-2);
+  }
+  .lesson-topnav__index,
+  .lesson-topnav__pct {
+    width: auto;
   }
 }

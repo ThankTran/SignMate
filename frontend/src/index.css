@@ -622,9 +622,19 @@ textarea {
   text-decoration-thickness: 2px;
 }
 @media (max-width: 768px) {
+  html,
+  body {
+    -webkit-tap-highlight-color: transparent;
+  }
   :is(button, a[href], [role="button"], [role="tab"], [role="radio"], summary) {
     min-width: 44px;
     min-height: 44px;
+    touch-action: manipulation;
+  }
+  input:not([type="checkbox"], [type="radio"]),
+  select,
+  textarea {
+    font-size: max(1rem, 16px);
   }
   .friends-search {
     flex-wrap: wrap;

@@ -35,6 +35,15 @@ public class LearningController {
         return learning.completeTheory(id);
     }
 
+    @PostMapping("/lessons/{id}/practice/complete")
+    public Map<String, Object> completePractice(
+        @PathVariable long id,
+        @RequestBody(required = false) Map<String, Object> body
+    ) {
+        Integer score = body != null && body.get("score") instanceof Number n ? n.intValue() : null;
+        return learning.completePractice(id, score);
+    }
+
     @PostMapping("/lessons/check-answer")
     public Map<String, Object> check(@Valid @RequestBody Requests.CheckAnswer r) {
         return learning.check(r);

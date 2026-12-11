@@ -297,6 +297,34 @@
   }
 }
 
+@media (max-width: 768px) {
+  .lesson-footer {
+    min-height: 0;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-2);
+    padding: var(--space-3) var(--space-3) calc(var(--space-3) + env(safe-area-inset-bottom, 0px));
+  }
+
+  .lesson-footer__right {
+    width: 100%;
+    justify-content: flex-end;
+  }
+
+  .lesson-footer__countdown {
+    font-family: var(--font-family-mono);
+    font-size: var(--font-size-caption);
+    font-weight: 700;
+    opacity: 0.9;
+  }
+
+  .lesson-footer__checking-text {
+    font-family: var(--font-family-body);
+    font-size: var(--text-sm);
+    font-weight: 600;
+  }
+}
+
 @media (max-width: 640px) {
   .lesson-footer__text {
     font-size: var(--font-size-caption);

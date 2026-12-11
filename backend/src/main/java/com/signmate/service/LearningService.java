@@ -303,6 +303,48 @@ public class LearningService {
         return Map.of("id", id, "theoryCompleted", true, "completedAt", saved.theoryCompletedAt);
     }
 
+    public Map<String, Object> completePractice(long id, Integer requestedScore) {
+        AppUser user = users.currentForUpdate();
+        Lesson lesson = db.get(Lesson.class, id);
+        requireUnlocked(user, lesson);
+        LessonProgress saved = progress(user, lesson);
+        if (saved == null) {
+            saved = new LessonProgress();
+            saved.user = user;
+            saved.lesson = lesson;
+            db.save(saved);
+        }
+        int score = Math.max(70, Math.min(100, requestedScore != null ? requestedScore : 100));
+        saved.bestScore = Math.max(saved.bestScore, score);
+        saved.completed = true;
+
+        int awardedXp = 0;
+        String xpReason = "REPLAY";
+        if (!saved.xpAwarded) {
+            awardedXp = xpPolicy.lessonFirstPass;
+            saved.xpAwarded = true;
+            xpReason = "FIRST";
+        } else {
+            awardedXp = xpPolicy.replay(1, replayEarnedToday(user));
+            xpReason = awardedXp <= 0 ? "CAPPED" : "REPLAY";
+        }
+        users.award(user, awardedXp, "lesson");
+        users.touchActive(user);
+
+        return Map.of(
+            "id",
+            id,
+            "completed",
+            true,
+            "score",
+            score,
+            "awardedXp",
+            awardedXp,
+            "xpReason",
+            xpReason
+        );
+    }
+
     public Map<String, Object> lesson(long id) {
         AppUser user = users.currentForUpdate();
         heartsPolicy.refresh(user, Instant.now());

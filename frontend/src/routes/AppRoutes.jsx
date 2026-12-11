@@ -24,6 +24,7 @@ import Register from "../pages/Register/Register";
 
 import LearningPathPage from "../pages/LearningPathPage/LearningPathPage";
 import LessonPage from "../pages/LessonPage/LessonPage";
+import PostLessonPracticePage from "../pages/LessonPage/PostLessonPracticePage";
 import QuizPage from "../pages/QuizPage/QuizPage";
 
 import QuizResultPage from "../pages/QuizResultPage/QuizResultPage";
@@ -96,6 +97,7 @@ export default function AppRoutes() {
         <Route path="/dashboard" element={<Dashboard />} />
         <Route path="/learning-path" element={<LearningPathPage />} />
         <Route path="/learning-path/lesson/:lessonId" element={<LessonPage />} />
+        <Route path="/learning-path/lesson/:lessonId/practice" element={<PostLessonPracticePage />} />
         <Route path="/learning-path/quiz/:quizId" element={<QuizPage />} />
         <Route path="/learning-path/quiz/:quizId/result" element={<QuizResultPage />} />
         <Route path="/practice" element={<PracticePage />} />

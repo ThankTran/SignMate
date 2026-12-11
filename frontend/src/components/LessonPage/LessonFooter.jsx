@@ -15,6 +15,8 @@ const LessonFooter = ({
   remainingQuestions,
   isLast,
   correctAnswerName,
+  isMobile = false,
+  autoAdvanceLeft = null,
 }) => {
   const hasSelection = Boolean(selected);
 
@@ -47,23 +49,48 @@ const LessonFooter = ({
         </div>
 
         <div className="lesson-footer__right">
-          <span className="lesson-footer__note">
-            {isLast ? "Còn bước cuối cùng để xem kết quả" : "Nhấn để chuyển sang câu hỏi tiếp theo"}
-          </span>
-          <button
-            type="button"
-            className={`lesson-footer__btn ${
-              correct ? "lesson-footer__btn--advance" : "lesson-footer__btn--ack"
-            }`}
-            onClick={onAdvance}
-          >
-            {advanceLabel}
-            {isLast ? (
-              <Check size={16} strokeWidth={3} />
-            ) : (
-              <ArrowRight size={16} strokeWidth={2.5} />
-            )}
-          </button>
+          {isMobile ? (
+            autoAdvanceLeft != null && (
+              <span className="lesson-footer__countdown" role="status" aria-live="polite">
+                {isLast ? "Tổng kết" : "Câu tiếp theo"} sau {autoAdvanceLeft}s
+              </span>
+            )
+          ) : (
+            <>
+              <span className="lesson-footer__note">
+                {isLast ? "Còn bước cuối cùng để xem kết quả" : "Nhấn để chuyển sang câu hỏi tiếp theo"}
+              </span>
+              <button
+                type="button"
+                className={`lesson-footer__btn ${
+                  correct ? "lesson-footer__btn--advance" : "lesson-footer__btn--ack"
+                }`}
+                onClick={onAdvance}
+              >
+                {advanceLabel}
+                {isLast ? (
+                  <Check size={16} strokeWidth={3} />
+                ) : (
+                  <ArrowRight size={16} strokeWidth={2.5} />
+                )}
+              </button>
+            </>
+          )}
+        </div>
+      </div>
+    );
+  }
+
+  if (isMobile) {
+    if (!checking) {
+      return null;
+    }
+
+    return (
+      <div className="lesson-footer lesson-footer--checking" role="status" aria-live="polite">
+        <div className="lesson-footer__left">
+          <InlineLoader label="Đang kiểm tra đáp án" />
+          <span className="lesson-footer__checking-text">Đang kiểm tra đáp án...</span>
         </div>
       </div>
     );
