@@ -193,6 +193,16 @@ def speech_model_status() -> dict:
     return speech_recognizer.status
 
 
+def find_video_clip(filename: str) -> Path | None:
+    if not CLIP_FILENAME_PATTERN.fullmatch(filename):
+        return None
+    for directory in (FULL_DATA_DIR, FRONTEND_DATA_DIR):
+        clip_path = directory / filename
+        if clip_path.is_file() and clip_path.stat().st_size > 0:
+            return clip_path
+    return None
+
+
 @app.api_route(
     "/api/v1/videos/clips/{filename}",
     methods=["GET", "HEAD"],
@@ -200,13 +210,13 @@ def speech_model_status() -> dict:
     summary="Phát video clip ký hiệu VSL gốc",
 )
 def get_video_clip(filename: str) -> FileResponse:
-    if not CLIP_FILENAME_PATTERN.match(filename):
+    if not CLIP_FILENAME_PATTERN.fullmatch(filename):
         raise HTTPException(status_code=400, detail="Tên file clip không hợp lệ")
-    for directory in (FULL_DATA_DIR, FRONTEND_DATA_DIR):
-        clip_path = directory / filename
-        if clip_path.is_file() and clip_path.stat().st_size > 0:
-            return FileResponse(clip_path, media_type="video/mp4")
-    raise HTTPException(status_code=404, detail="Không tìm thấy video clip")
+    clip_path = find_video_clip(filename)
+    if clip_path is None:
+        raise HTTPException(status_code=404, detail="Không tìm thấy video clip")
+    return FileResponse(clip_path, media_type="video/mp4")
+
 
 
 RECOGNITION_LABELS_100 = sorted([
@@ -226,6 +236,31 @@ RECOGNITION_LABELS_100 = sorted([
 RECOGNITION_SAMPLE_DIR = Path(os.environ.get(
     "VSL_RECOGNITION_SAMPLE_DIR", str(BASE_DIR.parent / "HandSign" / "sample_videos")
 ))
+
+
+RECOGNITION_LABELS_BY_KEY = {normalized_key(label): label for label in RECOGNITION_LABELS_100}
+
+
+def playable_video(key: str, entry: dict | None) -> dict | None:
+    if entry:
+        for filename in entry["videos"]:
+            if find_video_clip(filename) is not None:
+                return {
+                    "label": entry["label"],
+                    "filename": filename,
+                    "video_url": f"/api/v1/videos/clips/{filename}",
+                }
+    label = RECOGNITION_LABELS_BY_KEY.get(key)
+    if label is None:
+        return None
+    source = RECOGNITION_SAMPLE_DIR / f"{label}.mp4"
+    if not source.is_file() or source.stat().st_size == 0:
+        return None
+    return {
+        "label": entry["label"] if entry else label,
+        "filename": source.name,
+        "video_url": f"/api/v1/videos/recognition/{quote(label, safe='')}",
+    }
 
 
 @app.get("/api/v1/videos/recognition/{label}", tags=["videos"])
@@ -283,16 +318,9 @@ def search_vocabulary(q: str = "", limit: int = 40) -> list[VocabularySearchItem
     results = []
     for label in candidate_labels:
         key = normalized_key(label)
-        entry = labels_dict.get(key)
-        if entry and entry.get("videos"):
-            filename = entry["videos"][0]
-            results.append(
-                VocabularySearchItem(
-                    label=entry["label"],
-                    filename=filename,
-                    video_url=f"/api/v1/videos/clips/{filename}",
-                )
-            )
+        video = playable_video(key, labels_dict.get(key))
+        if video:
+            results.append(VocabularySearchItem(**video))
     return results
 
 
@@ -310,17 +338,9 @@ def lookup_word(word: str) -> WordLookupResponse:
     labels_dict = d._load()
     key = normalized_key(word)
     key = {"0": normalized_key("0 (số không)")}.get(key, key)
-    entry = labels_dict.get(key)
-    if entry and entry.get("videos"):
-        filename = entry["videos"][0]
-        return WordLookupResponse(
-            word=word,
-            found=True,
-            label=entry["label"],
-            filename=filename,
-            video_url=f"/api/v1/videos/clips/{filename}",
-            suggestions=[],
-        )
+    video = playable_video(key, labels_dict.get(key))
+    if video:
+        return WordLookupResponse(word=word, found=True, suggestions=[], **video)
     suggestions = d.candidates(word, limit=5)
     return WordLookupResponse(
         word=word,
@@ -341,20 +361,8 @@ def segment_sentence(payload: TextToVSLVideoRequest) -> SentenceSegmentResponse:
         raise HTTPException(status_code=422, detail="Câu không được để trống")
     d = text_to_vsl_video_service.dictionary
     labels_dict = d._load()
-    phrases = {
-        tuple(key.split()): entry
-        for key, entry in labels_dict.items()
-        if key
-    }
-    for label in RECOGNITION_LABELS_100:
-        source = RECOGNITION_SAMPLE_DIR / f"{label}.mp4"
-        if source.is_file() and source.stat().st_size > 0:
-            phrases.setdefault(tuple(normalized_key(label).split()), {
-                "label": label,
-                "videos": [source.name],
-                "video_url": f"/api/v1/videos/recognition/{quote(label, safe='')}",
-            })
-    max_length = max((len(p) for p in phrases), default=1)
+    keys = labels_dict.keys() | RECOGNITION_LABELS_BY_KEY.keys()
+    max_length = max((len(key.split()) for key in keys), default=1)
     words = normalized_key(text).split()
     tokens = []
     index = 0
@@ -364,22 +372,20 @@ def segment_sentence(payload: TextToVSLVideoRequest) -> SentenceSegmentResponse:
         found = None
         found_length = 0
         for length in range(min(max_length, len(words) - index), 0, -1):
-            phrase = tuple(words[index : index + length])
-            if phrase in phrases:
-                found = phrases[phrase]
-                found_length = length
-                break
-        if found and found.get("videos"):
-            filename = found["videos"][0]
+            phrase = " ".join(words[index : index + length])
+            if phrase in keys:
+                found = playable_video(phrase, labels_dict.get(phrase))
+                if found:
+                    found_length = length
+                    break
+        if found:
             token_text = " ".join(words[index : index + found_length])
             tokens.append(
                 SentenceSegmentToken(
                     text=token_text,
                     supported=True,
-                    label=found["label"],
-                    filename=filename,
-                    video_url=found.get("video_url", f"/api/v1/videos/clips/{filename}"),
                     suggestions=[],
+                    **found,
                 )
             )
             supported_count += 1
