@@ -141,9 +141,21 @@ test("recognition uploads file and threshold without overriding multipart conten
       assert.equal(options.body.get("expected_signs"), "1");
       assert.equal(options.body.get("min_confidence"), "0.5");
       assert.equal(options.body.get("file").size, file.size);
-      assert.equal(options.headers, undefined);
+      assert.equal(options.credentials, "same-origin");
+      assert.equal(options.headers["Content-Type"], undefined);
       return mockResponse({ labels: ["chào"] });
     },
   });
   assert.deepEqual((await api.translateVideoToText(file, { minConfidence: 0.5 })).labels, ["chào"]);
+});
+
+test("Vercel Preview protection explains the sign-in required by the deployment", async () => {
+  const api = createVslApi({
+    fetcher: async () =>
+      mockResponse("<html>Protected by Vercel Authentication</html>", 401, "text/html"),
+  });
+  await assert.rejects(api.segmentSentence("xin lỗi ban ngày"), {
+    status: 401,
+    message: /Bản Preview yêu cầu đăng nhập Vercel/,
+  });
 });

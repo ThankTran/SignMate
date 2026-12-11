@@ -14,11 +14,12 @@ import {
   ChevronDown,
   ChevronUp,
 } from "lucide-react";
+import { mediaUploadLimitMib } from "../../../services/aiGateway";
 import vslApi from "../../../services/vslApi";
 import "./VideoToWordPanel.css";
 
 const ALLOWED_EXTENSIONS = [".mp4", ".mov", ".avi", ".mkv", ".webm"];
-const MAX_FILE_SIZE_MB = 100;
+const MAX_FILE_SIZE_MB = mediaUploadLimitMib() || 100;
 
 export default function VideoToWordPanel({ draftVideo = null, onDraftChange }) {
   const [selectedFile, setSelectedFile] = useState(draftVideo);
