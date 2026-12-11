@@ -74,6 +74,25 @@ def test_segment_sentence_all_supported():
     assert data["tokens"][1]["supported"] is True
 
 
+def test_segment_uses_playable_sample_when_dictionary_clip_is_missing(monkeypatch, tmp_path):
+    from app import main
+
+    monkeypatch.setattr(main, "FULL_DATA_DIR", tmp_path)
+    monkeypatch.setattr(main, "FRONTEND_DATA_DIR", tmp_path)
+    lookup = client.get("/api/v1/vocabulary/word/ban ngày").json()
+    assert lookup["video_url"] == "/api/v1/videos/recognition/Ban%20ng%C3%A0y"
+
+    result = client.post("/api/v1/translate/segment-sentence", json={"text": "xin lỗi ban ngày"})
+    assert result.status_code == 200
+    tokens = result.json()["tokens"]
+    assert [token["text"] for token in tokens] == ["xin lỗi", "ban ngày"]
+    assert tokens[1]["video_url"] == lookup["video_url"]
+    clip = client.get(tokens[1]["video_url"], headers={"Range": "bytes=0-63"})
+    assert clip.status_code == 206
+    assert clip.headers["content-type"] == "video/mp4"
+    assert b"ftyp" in clip.content
+
+
 def test_segment_sentence_with_unsupported_words():
     response = client.post(
         "/api/v1/translate/segment-sentence",
