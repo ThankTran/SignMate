@@ -1,4 +1,4 @@
-import { aiGatewayHeaders, assertMediaUploadSize } from "./aiGateway";
+import { aiGatewayHeaders, assertMediaUploadSize } from "./aiGateway.js";
 
 const BASE = (import.meta.env.VITE_HANDSIGN_API_URL || "/handsign").replace(/\/$/, "");
 

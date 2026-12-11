@@ -1,6 +1,6 @@
 import { useCallback, useState } from "react";
 import { api } from "../services/api";
-import { assertMediaUploadSize } from "../services/aiGateway";
+import { assertMediaUploadSize } from "../services/aiGateway.js";
 import { useApiResource } from "./useApiResource";
 import { useAuth } from "./useAuth";
 

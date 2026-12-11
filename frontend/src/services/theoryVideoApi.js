@@ -1,4 +1,4 @@
-import { aiGatewayHeaders, isInlineVslVideo } from "./aiGateway";
+import { aiGatewayHeaders, isInlineVslVideo } from "./aiGateway.js";
 
 const DEFAULT_BASE = "/vsl";
 

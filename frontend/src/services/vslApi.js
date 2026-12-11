@@ -3,7 +3,7 @@
  * Integrated with fast-api-trans-vsl service
  */
 
-import { aiGatewayHeaders, assertMediaUploadSize, isInlineVslVideo } from "./aiGateway";
+import { aiGatewayHeaders, assertMediaUploadSize, isInlineVslVideo } from "./aiGateway.js";
 
 const DEFAULT_BASE = "/vsl";
 
@@ -40,12 +40,15 @@ export function createVslApi({
 
   async function request(endpoint, options = {}) {
     const url = `${root}${endpoint}`;
+    const gatewayHeaders = aiGatewayHeaders(root, options.method);
     let response;
     try {
       response = await fetcher(url, {
         ...options,
         credentials: "omit",
-        headers: { ...options.headers, ...aiGatewayHeaders(root, options.method) },
+        headers: Object.keys(gatewayHeaders).length
+          ? { ...options.headers, ...gatewayHeaders }
+          : options.headers,
       });
     } catch (err) {
       if (err.name === "AbortError" || options.signal?.aborted) {
