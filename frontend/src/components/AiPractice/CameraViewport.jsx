@@ -51,7 +51,7 @@ const CameraViewport = ({
       const blob = await new Promise((resolve) => canvas.toBlob(resolve, "image/jpeg", 0.7));
       if (stopped) return;
       controller = new AbortController();
-      const timeout = setTimeout(() => controller.abort(), 4000);
+      const timeout = setTimeout(() => controller.abort(), 12000);
       try {
         if (!blob) throw new Error("Chưa đọc được camera.");
         const status = await handSign.framing(blob, controller.signal);
@@ -60,7 +60,8 @@ const CameraViewport = ({
         if (!stopped)
           onFraming({
             ready: false,
-            message: "Chưa kiểm tra được vị trí · Đang thử kết nối lại AI…",
+            unavailable: true,
+            message: "Chưa kết nối được AI căn khung. Bạn có thể tự căn theo đường nét đứt rồi quay.",
           });
       } finally {
         clearTimeout(timeout);
@@ -251,7 +252,9 @@ const CameraViewport = ({
       {captureAction && <div className="cam-viewport__capture">{captureAction}</div>}
       {cameraOn && (
         <div className="cam-viewport__framing" role="status">
-          <strong>{framing?.ready ? "Vị trí phù hợp" : "Cần căn chỉnh"}</strong>
+          <strong>
+            {framing?.ready ? "Vị trí phù hợp" : framing?.unavailable ? "Tự căn khung hình" : "Cần căn chỉnh"}
+          </strong>
           <span>{framing?.message || "Đang kiểm tra mặt và hai vai…"}</span>
         </div>
       )}

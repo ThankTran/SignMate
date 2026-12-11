@@ -42,7 +42,21 @@ export const handSign = {
     import.meta.env.VITE_USE_MOCK === "true"
       ? Promise.resolve(MOCK_LESSONS)
       : request("/lessons", { signal }),
-  framing: (image, signal) => {
+  framing: async (image, signal) => {
+    if (import.meta.env.VITE_AI_GATEWAY === "true") {
+      const encoded = await new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result.split(",", 2)[1]);
+        reader.onerror = reject;
+        reader.readAsDataURL(image);
+      });
+      return request("/framing-json", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ image: encoded }),
+        signal,
+      });
+    }
     const data = new FormData();
     data.append("image", image, "preview.jpg");
     return request("/framing", { method: "POST", body: data, signal });

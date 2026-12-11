@@ -41,6 +41,7 @@ public class AiGatewayController {
     );
 
     private static final Set<String> JSON_ROUTES = Set.of(
+        "/handsign/framing-json",
         "/vsl/api/v1/translate/segment-sentence", "/vsl/api/v1/translate/text-to-vsl-video"
     );
     private static final List<Pattern> READ_ROUTES = java.util.Arrays.stream(PUBLIC_READS)

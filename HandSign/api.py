@@ -2,6 +2,8 @@
 Run: python -m uvicorn api:app --host 127.0.0.1 --port 8002
 """
 from contextlib import ExitStack, asynccontextmanager
+import base64
+import binascii
 import json
 import logging
 import os
@@ -11,6 +13,7 @@ from threading import Lock
 from time import perf_counter
 
 from fastapi import FastAPI, File, Form, HTTPException, UploadFile
+from pydantic import BaseModel, Field
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse
 from starlette.concurrency import run_in_threadpool
@@ -43,16 +46,21 @@ _sample_lock = Lock()
 MAX_BYTES = 25 * 1024 * 1024
 
 
-@app.post("/framing")
-async def framing(image: UploadFile = File(...), label: str | None = Form(None)):
+class FramingFrame(BaseModel):
+    image: str = Field(max_length=4 * ((512 * 1024 + 2) // 3))
+
+
+async def assess_preview(content: bytes, label: str | None = None):
     from sign_eval.preview import inspect_preview
+
     try:
-        content = await image.read(512 * 1024 + 1)
         if len(content) > 512 * 1024:
             raise HTTPException(413, "Ảnh camera quá lớn.")
         if label is not None and label not in lesson_labels():
             raise HTTPException(422, "Dấu hiệu không có trong bộ mẫu HandSign.")
-        return await run_in_threadpool(inspect_preview, content, label) if label else await run_in_threadpool(inspect_preview, content)
+        if label:
+            return await run_in_threadpool(inspect_preview, content, label)
+        return await run_in_threadpool(inspect_preview, content)
     except ValueError as error:
         raise HTTPException(422, str(error)) from error
     except HTTPException:
@@ -60,9 +68,24 @@ async def framing(image: UploadFile = File(...), label: str | None = Form(None))
     except Exception as error:
         logging.exception("Camera framing unavailable")
         raise HTTPException(503, "Chưa kiểm tra được vị trí. Kiểm tra dịch vụ AI rồi thử lại.") from error
+
+
+@app.post("/framing")
+async def framing(image: UploadFile = File(...), label: str | None = Form(None)):
+    try:
+        return await assess_preview(await image.read(512 * 1024 + 1), label)
     finally:
         await image.close()
-        
+
+
+@app.post("/framing-json")
+async def framing_json(frame: FramingFrame):
+    try:
+        content = base64.b64decode(frame.image, validate=True)
+    except (ValueError, binascii.Error) as error:
+        raise HTTPException(422, "Ảnh camera không hợp lệ.") from error
+    return await assess_preview(content)
+
 
 def lesson_labels():
     with CALIBRATION_PATH.open(encoding="utf-8") as source:

@@ -160,13 +160,15 @@ export default function AiPracticePage() {
   const [lastFrame, setLastFrame] = useState(null);
   const [framing, setFraming] = useState(null);
   const framingExpiry = useRef(null);
+  const manualFraming = useRef(false);
   const onFraming = useCallback((status) => {
     clearTimeout(framingExpiry.current);
     setFraming(status);
-    if (!status.ready) setPhase((current) => (current === "countdown" ? "preview" : current));
+    if (!status.ready && !manualFraming.current) setPhase((current) => (current === "countdown" ? "preview" : current));
+    if (status.unavailable) return;
     framingExpiry.current = setTimeout(() => {
       setFraming({ ready: false, message: "Đang kiểm tra lại vị trí…" });
-      setPhase((current) => (current === "countdown" ? "preview" : current));
+      if (!manualFraming.current) setPhase((current) => (current === "countdown" ? "preview" : current));
     }, 2500);
   }, []);
   const [loadFailed, setLoadFailed] = useState(false);
@@ -180,6 +182,7 @@ export default function AiPracticePage() {
     generation = useRef(0),
     busyRef = useRef(false);
   const release = () => {
+    manualFraming.current = false;
     clearTimeout(framingExpiry.current);
     setFraming(null);
     media.current?.getTracks().forEach((track) => track.stop());
@@ -412,7 +415,8 @@ export default function AiPracticePage() {
   }
 
   function beginCountdown() {
-    if (phase !== "preview" || !framing?.ready || !media.current?.active) return;
+    if (phase !== "preview" || !(framing?.ready || framing?.unavailable) || !media.current?.active) return;
+    manualFraming.current = Boolean(framing.unavailable);
     setCountdown(3);
     setPhase("countdown");
   }
@@ -421,7 +425,7 @@ export default function AiPracticePage() {
     if (phase !== "countdown") {
       return;
     }
-    if (!framing?.ready) {
+    if (!framing?.ready && !manualFraming.current) {
       return;
     }
 
@@ -608,7 +612,11 @@ export default function AiPracticePage() {
   const controls = {
     idle: ["Mở camera", start, unavailable],
     starting: ["Đang mở camera…", null, true],
-    preview: ["Bắt đầu quay", beginCountdown, !framing?.ready],
+    preview: [
+      framing?.unavailable ? "Quay với khung hướng dẫn" : "Bắt đầu quay",
+      beginCountdown,
+      !(framing?.ready || framing?.unavailable),
+    ],
     countdown: [`Bắt đầu sau ${countdown} giây`, null, true],
     recording: ["Dừng quay", stop, false],
     recorded: ["Gửi chấm", submit, unavailable && !uncertain],
