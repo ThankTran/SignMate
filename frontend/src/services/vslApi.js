@@ -3,7 +3,7 @@
  * Integrated with fast-api-trans-vsl service
  */
 
-import { aiGatewayHeaders, assertMediaUploadSize, isInlineVslVideo } from "./aiGateway";
+import { aiGatewayHeaders, assertMediaUploadSize, isInlineVslVideo } from "./aiGateway.js";
 
 const DEFAULT_BASE = "/vsl";
 
@@ -44,7 +44,7 @@ export function createVslApi({
     try {
       response = await fetcher(url, {
         ...options,
-        credentials: "omit",
+        credentials: "same-origin",
         headers: { ...options.headers, ...aiGatewayHeaders(root, options.method) },
       });
     } catch (err) {
@@ -69,13 +69,23 @@ export function createVslApi({
         (typeof body === "string" ? body : null);
 
       let userMessage = detailMessage || "Lỗi xử lý yêu cầu từ máy chủ.";
-      if (response.status === 404) {
+      if (
+        response.status === 401 &&
+        typeof body === "string" &&
+        /Protected by Vercel Authentication|Vercel Authentication/i.test(body)
+      ) {
+        userMessage =
+          "Bản Preview yêu cầu đăng nhập Vercel. Hãy mở lại địa chỉ này và đăng nhập Vercel, hoặc dùng signmate-ten.vercel.app.";
+      } else if (response.status === 401) {
+        userMessage = "Phiên SignMate đã hết hạn. Hãy đăng nhập lại và thử lại.";
+      } else if (response.status === 404) {
         userMessage =
           typeof detailMessage === "string" && /^not found$/i.test(detailMessage.trim())
             ? "Dịch vụ VSL chưa có API này. Hãy cập nhật và khởi động lại backend VSL."
             : detailMessage || "Không tìm thấy dữ liệu ký hiệu.";
       } else if (response.status === 413) {
-        userMessage = detailMessage || "File tải lên vượt quá dung lượng cho phép.";
+        userMessage =
+          "Video vượt quá giới hạn tải lên. Hãy dùng clip ngắn hơn hoặc giảm độ phân giải.";
       } else if (response.status === 415) {
         userMessage = detailMessage || "Định dạng file không được hỗ trợ.";
       } else if (response.status === 422) {
