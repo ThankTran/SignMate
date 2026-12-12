@@ -104,9 +104,15 @@ class HandActivityDetector:
         try:
             import mediapipe as mp
 
-            for idx in range(0, total, max(1, sample_step)):
-                capture.set(cv2.CAP_PROP_POS_FRAMES, idx)
-                ok, frame = capture.read()
+            step = max(1, sample_step)
+            for idx in range(total):
+                # Decode in order. Repeated seeks can re-decode the same GOP for
+                # every sampled frame of a compressed upload.
+                if not capture.grab():
+                    break
+                if idx % step:
+                    continue
+                ok, frame = capture.retrieve()
                 if not ok:
                     break
                 rgb = cv2.cvtColor(frame, cv2.COLOR_BGR2RGB)

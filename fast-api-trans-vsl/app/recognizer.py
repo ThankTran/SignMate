@@ -117,23 +117,25 @@ class VideoMAEVSLRecognizer:
                 import torch
                 import torch.nn as nn
                 from huggingface_hub import hf_hub_download
-                from transformers import VideoMAEForVideoClassification, VideoMAEImageProcessor
+                from transformers import VideoMAEConfig, VideoMAEForVideoClassification, VideoMAEImageProcessor
 
                 model_path = os.getenv("VSL_MODEL_PATH")
                 model_source = model_path or self.model_name
                 processor = VideoMAEImageProcessor.from_pretrained(model_source)
-                model = VideoMAEForVideoClassification.from_pretrained(
-                    model_source,
-                    ignore_mismatched_sizes=True,
-                )
+                # The sequential-head checkpoint contains every model tensor. Build
+                # the architecture from its small config instead of loading the
+                # separate base weights only to overwrite them immediately.
+                config = VideoMAEConfig.from_pretrained(model_source)
+                with torch.device("meta"):
+                    model = VideoMAEForVideoClassification(config)
 
-                # The published model used a sequential classification head.
-                in_features = model.classifier.in_features
-                model.classifier = nn.Sequential(
-                    nn.LayerNorm(in_features),
-                    nn.Dropout(0.3),
-                    nn.Linear(in_features, model.config.num_labels),
-                )
+                    # The published model used a sequential classification head.
+                    in_features = model.classifier.in_features
+                    model.classifier = nn.Sequential(
+                        nn.LayerNorm(in_features),
+                        nn.Dropout(0.3),
+                        nn.Linear(in_features, model.config.num_labels),
+                    )
                 if model_path:
                     checkpoint = Path(model_path) / "classifier_sequential.pth"
                 else:
@@ -142,7 +144,7 @@ class VideoMAEVSLRecognizer:
                         filename="classifier_sequential.pth",
                     )
                 state_dict = torch.load(checkpoint, map_location="cpu", weights_only=True)
-                model.load_state_dict(state_dict, strict=False)
+                model.load_state_dict(state_dict, strict=True, assign=True)
 
                 device = self._select_device(torch)
                 model = model.to(device)
