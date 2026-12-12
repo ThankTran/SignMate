@@ -37,7 +37,8 @@ const CameraViewport = ({
     if (!stream || !onFraming) return;
     let stopped = false,
       timer,
-      controller;
+      controller,
+      warmed = false;
     const canvas = document.createElement("canvas");
     canvas.width = 480;
     const sample = async () => {
@@ -51,16 +52,24 @@ const CameraViewport = ({
       const blob = await new Promise((resolve) => canvas.toBlob(resolve, "image/jpeg", 0.7));
       if (stopped) return;
       controller = new AbortController();
-      const timeout = setTimeout(() => controller.abort(), 4000);
+      // Initial MediaPipe detector setup can take longer than a warm preview.
+      const timeout = setTimeout(() => controller.abort(), warmed ? 4000 : 15000);
       try {
         if (!blob) throw new Error("Chưa đọc được camera.");
         const status = await handSign.framing(blob, controller.signal);
-        if (!stopped) onFraming(status);
-      } catch {
+        if (!stopped) {
+          warmed = true;
+          onFraming(status);
+        }
+      } catch (error) {
         if (!stopped)
           onFraming({
             ready: false,
-            message: "Chưa kiểm tra được vị trí · Đang thử kết nối lại AI…",
+            message: controller.signal.aborted
+              ? "AI phản hồi quá lâu · Đang thử kết nối lại…"
+              : error.status === 401
+                ? "Phiên đăng nhập đã hết hạn · Hãy đăng nhập lại."
+                : "Chưa kiểm tra được vị trí · Đang thử kết nối lại AI…",
           });
       } finally {
         clearTimeout(timeout);

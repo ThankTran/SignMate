@@ -16,12 +16,13 @@ async function request(path, options) {
 
   if (!response.ok) {
     const body = await response.json().catch(() => ({}));
-
-    throw new Error(
+    const error = new Error(
       typeof body.detail === "string"
         ? body.detail
         : "HandSign chưa thể xử lý yêu cầu. Vui lòng thử lại.",
     );
+    error.status = response.status;
+    throw error;
   }
 
   return response.json();
