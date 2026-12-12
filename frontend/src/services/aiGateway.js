@@ -2,7 +2,6 @@ import { getSession } from "./localAuth.js";
 
 export function aiGatewayHeaders(base, method) {
   if (
-    import.meta.env?.VITE_AI_GATEWAY !== "true" ||
     method !== "POST" ||
     (base !== "/handsign" && base !== "/vsl")
   ) {
