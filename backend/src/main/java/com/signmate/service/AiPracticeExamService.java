@@ -10,6 +10,7 @@ import java.time.LocalDate;
 import java.time.ZoneId;
 import java.time.OffsetDateTime;
 import java.util.*;
+import java.util.concurrent.ThreadLocalRandom;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -143,7 +144,9 @@ public class AiPracticeExamService {
             """, (rs, n) -> new Draft(rs.getString(1), rs.getString(2)), user.id, retryQuestion, singleRetry).stream().findFirst()
             .orElseThrow(this::invalidQuestion);
         String retryLabel = retry == null ? null : retry.label;
-        var candidates = candidates(user.id, goal, user.curriculumLevel, retryLabel);
+        var previousLabels = active == null ? Set.<String>of() : active.questions.stream()
+            .map(Question::label).collect(java.util.stream.Collectors.toSet());
+        var candidates = candidates(user.id, goal, user.curriculumLevel, retryLabel, previousLabels);
         if (retryLabel != null && (candidates.isEmpty() || !candidates.get(0).label.equals(retryLabel))) {
             throw ApiException.badRequest("Ký hiệu này hiện chưa thể luyện lại. Hãy tạo đề luyện mới.");
         }
@@ -222,7 +225,8 @@ public class AiPracticeExamService {
         return examFor(user, id);
     }
 
-    private List<Candidate> candidates(UUID user, String goal, String level, String retryLabel) {
+    private List<Candidate> candidates(UUID user, String goal, String level, String retryLabel,
+        Set<String> previousLabels) {
         var vocabulary = new HashMap<String, String>();
         for (String label : grader.labels()) {
             vocabulary.put(key(label), label);
@@ -246,14 +250,38 @@ public class AiPracticeExamService {
             case "Trung cấp" -> 5;
             default -> 1;
         };
-        Comparator<Candidate> order = Comparator
-            .comparingInt((Candidate c) -> c.label.equals(retryLabel) ? 0 : 1)
-            .thenComparingInt(c -> "review".equals(goal) && c.learned ? 0 : 1)
-            .thenComparingDouble(c -> scores.getOrDefault(c.label, 75.0))
-            .thenComparingLong(c -> Math.abs(c.chapter - target));
         var unique = new LinkedHashMap<String, Candidate>();
-        course.stream().filter(c -> c.label != null).sorted(order).forEach(c -> unique.putIfAbsent(c.label, c));
-        return unique.values().stream().limit(9).toList();
+        course.stream().filter(c -> c.label != null).forEach(c -> unique.putIfAbsent(c.label, c));
+        var selected = new ArrayList<Candidate>();
+        if (retryLabel != null && unique.containsKey(retryLabel)) {
+            selected.add(unique.remove(retryLabel));
+        }
+        var pool = new ArrayList<>(unique.values());
+        var fresh = pool.stream().filter(c -> !previousLabels.contains(c.label)).toList();
+        if (fresh.size() >= SIZE - selected.size()) {
+            pool = new ArrayList<>(fresh);
+        }
+        while (selected.size() < 9 && !pool.isEmpty()) {
+            int total = pool.stream().mapToInt(c -> candidateWeight(c, goal, scores, target)).sum();
+            int draw = ThreadLocalRandom.current().nextInt(total);
+            for (int index = 0; index < pool.size(); index++) {
+                var candidate = pool.get(index);
+                draw -= candidateWeight(candidate, goal, scores, target);
+                if (draw < 0) {
+                    selected.add(pool.remove(index));
+                    break;
+                }
+            }
+        }
+        return selected;
+    }
+
+    private int candidateWeight(Candidate candidate, String goal, Map<String, Double> scores, long target) {
+        if ("review".equals(goal)) {
+            return 1 + (candidate.learned ? 4 : 0)
+                + (scores.getOrDefault(candidate.label, 100.0) < 70 ? 3 : 0);
+        }
+        return 1 + (int) Math.max(0, 4 - Math.abs(candidate.chapter - target));
     }
 
     private List<Draft> createDraft(List<Candidate> candidates, String goal, String retryLabel) {

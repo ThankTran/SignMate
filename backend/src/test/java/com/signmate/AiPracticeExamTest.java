@@ -11,6 +11,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.signmate.service.HandSignGrader;
 import java.util.List;
 import java.util.Map;
+import java.util.HashSet;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -33,6 +34,29 @@ class AiPracticeExamTest {
     @Autowired MockMvc mvc;
     @Autowired ObjectMapper json;
     @MockitoBean HandSignGrader grader;
+
+    @Test
+    void aNewExamAvoidsThePreviousThreeLabelsWhenEnoughSignsRemain() throws Exception {
+        var supported = List.of("Bệnh nhân", "Cá", "Học sinh", "Lây bệnh", "Rau",
+            "Rẽ phải", "Trường học", "Xe đạp", "Xin lỗi", "Đi");
+        when(grader.labels()).thenReturn(supported);
+        var first = send(post(PATH), Map.of("goal", "challenge"));
+        var firstLabels = new HashSet<String>();
+        var firstQuestions = first.path("questions");
+        org.assertj.core.api.Assertions.assertThat(firstQuestions).hasSize(3);
+        for (var question : firstQuestions) {
+            firstLabels.add(question.path("label").asText());
+            send(post(PATH + "/" + first.path("id").asText() + "/advance"),
+                Map.of("questionId", question.path("id").asText(), "skip", true));
+        }
+
+        var second = send(post(PATH), Map.of("goal", "challenge"));
+        org.assertj.core.api.Assertions.assertThat(second.path("questions")).hasSize(3);
+        for (var question : second.path("questions")) {
+            org.assertj.core.api.Assertions.assertThat(supported).contains(question.path("label").asText());
+            org.assertj.core.api.Assertions.assertThat(firstLabels).doesNotContain(question.path("label").asText());
+        }
+    }
 
     @Test
     void reloadsExamAndChargesAValidClipExactlyOnce() throws Exception {
