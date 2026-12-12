@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import {
+  ArrowLeft,
   ArrowRight,
   BookOpen,
   Camera,
@@ -1034,6 +1035,12 @@ export default function AiPracticePage() {
             </details>
           </aside>
           <section className="practice-stage" aria-label="Khu vực quay và chấm clip">
+            <div className="practice-stage__back">
+              <Link className="practice-secondary" to="/practice">
+                <ArrowLeft size={17} aria-hidden="true" /> Trở về luyện tập
+              </Link>
+              <span>Đề đang làm được lưu để bạn tiếp tục sau.</span>
+            </div>
             {phase !== "recorded" && !review && (
               <CameraViewport
                 videoRef={cameraVideo}

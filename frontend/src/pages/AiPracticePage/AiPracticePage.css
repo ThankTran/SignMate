@@ -123,6 +123,16 @@
   display: grid;
   gap: 0.85rem;
 }
+.practice-stage__back {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem 0.8rem;
+}
+.practice-stage__back span {
+  color: var(--practice-muted);
+  font-size: 0.85rem;
+}
 .practice-stage .cam-viewport {
   width: 100%;
 }
