@@ -151,6 +151,9 @@ export default function AiPracticePage() {
   const [stream, setStream] = useState(null);
   const [cameraZoom, setCameraZoom] = useState(1);
   const [zoomAvailable, setZoomAvailable] = useState(false);
+  const [cameraDevices, setCameraDevices] = useState([]);
+  const [cameraDeviceId, setCameraDeviceId] = useState("");
+  const cameraDeviceIdRef = useRef("");
   const zoomRef = useRef(1);
   const cameraVideo = useRef(null);
   const sampleGuide = useRef(null);
@@ -199,6 +202,17 @@ export default function AiPracticePage() {
     const next = Math.min(MAX_CAMERA_ZOOM, Math.max(MIN_CAMERA_ZOOM, Number(value) || 1));
     zoomRef.current = next;
     setCameraZoom(next);
+  };
+  const changeCameraDevice = (deviceId) => {
+    if (!deviceId || deviceId === cameraDeviceIdRef.current) return;
+    cameraDeviceIdRef.current = deviceId;
+    setCameraDeviceId(deviceId);
+    if (phase === "preview") {
+      generation.current++;
+      release();
+      busyRef.current = false;
+      void start();
+    }
   };
 
   const loadExam = useCallback(
@@ -355,10 +369,22 @@ export default function AiPracticePage() {
         );
       }
 
-      const capture = await navigator.mediaDevices.getUserMedia({
-        video: { width: 640, height: 480, frameRate: 25 },
-        audio: false,
-      });
+      const videoConstraints = { width: 640, height: 480, frameRate: 25 };
+      let capture;
+      try {
+        capture = await navigator.mediaDevices.getUserMedia({
+          video: {
+            ...videoConstraints,
+            ...(cameraDeviceIdRef.current ? { deviceId: { exact: cameraDeviceIdRef.current } } : {}),
+          },
+          audio: false,
+        });
+      } catch (error) {
+        if (error.name !== "NotFoundError" || !cameraDeviceIdRef.current) throw error;
+        cameraDeviceIdRef.current = "";
+        setCameraDeviceId("");
+        capture = await navigator.mediaDevices.getUserMedia({ video: videoConstraints, audio: false });
+      }
 
       if (token !== generation.current) {
         capture.getTracks().forEach((track) => track.stop());
@@ -367,6 +393,18 @@ export default function AiPracticePage() {
       }
 
       sourceMedia.current = capture;
+      const actualDeviceId = capture.getVideoTracks()[0]?.getSettings?.().deviceId;
+      if (actualDeviceId) {
+        cameraDeviceIdRef.current = actualDeviceId;
+        setCameraDeviceId(actualDeviceId);
+      }
+      if (navigator.mediaDevices.enumerateDevices) {
+        void navigator.mediaDevices.enumerateDevices().then((devices) => {
+          if (token === generation.current) {
+            setCameraDevices(devices.filter((device) => device.kind === "videoinput"));
+          }
+        }).catch(() => {});
+      }
       let zoomed;
       try {
         zoomed = await createZoomedCameraStream(capture, zoomRef);
@@ -760,6 +798,11 @@ export default function AiPracticePage() {
                 "Thử thách ngẫu nhiên",
                 "Chọn ngẫu nhiên từ toàn bộ danh mục ký hiệu model nhận diện được.",
               ],
+              [
+                "sample",
+                "Bộ đề mẫu",
+                "3 ký hiệu cố định: Bế mạc · Chào · Cảm ơn.",
+              ],
             ].map(([value, title, description]) => (
               <label key={value} className="practice-goal">
                 <input
@@ -773,6 +816,8 @@ export default function AiPracticePage() {
                   <span className={`practice-goal__icon is-${value}`}>
                     {value === "review" ? (
                       <BookOpen size={22} aria-hidden="true" />
+                    ) : value === "sample" ? (
+                      <Sparkles size={22} aria-hidden="true" />
                     ) : (
                       <Target size={22} aria-hidden="true" />
                     )}
@@ -790,6 +835,10 @@ export default function AiPracticePage() {
                             : "Khám phá ký hiệu trong danh mục HandSign."}
                       </span>
                     )
+                  ) : value === "sample" ? (
+                    <span className="practice-goal__context">
+                      Mở video mẫu của từng ký hiệu trước khi quay nếu cần.
+                    </span>
                   ) : (
                     <span className="practice-goal__context">
                       Mỗi đề gồm 3 ký hiệu khác nhau; hạn chế lặp lại đề vừa làm.
@@ -997,6 +1046,9 @@ export default function AiPracticePage() {
                 cameraZoom={cameraZoom}
                 zoomAvailable={zoomAvailable}
                 onCameraZoom={changeCameraZoom}
+                cameraDevices={cameraDevices}
+                cameraDeviceId={cameraDeviceId}
+                onCameraDeviceChange={changeCameraDevice}
                 framing={framing}
                 onFraming={onFraming}
                 cameraError={cameraError}
@@ -1034,6 +1086,11 @@ export default function AiPracticePage() {
                   }
                 }}
               />
+            )}
+            {stream && phase === "preview" && (
+              <p className="practice-camera-note">
+                1× là toàn bộ góc nhìn của camera này. Muốn thấy rộng hơn, hãy chọn camera góc rộng nếu có hoặc lùi camera ra.
+              </p>
             )}
 
             {phase === "recorded" && clip && (

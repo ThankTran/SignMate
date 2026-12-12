@@ -36,6 +36,28 @@ class AiPracticeExamTest {
     @MockitoBean HandSignGrader grader;
 
     @Test
+    void sampleExamUsesThreeFixedModelSupportedSignsInOrder() throws Exception {
+        when(grader.labels()).thenReturn(List.of("Cảm ơn", "Chào", "Bế mạc", "Đi"));
+        var exam = send(post(PATH), Map.of("goal", "sample"));
+        org.assertj.core.api.Assertions.assertThat(exam.path("goal").asText()).isEqualTo("sample");
+        org.assertj.core.api.Assertions.assertThat(exam.path("questions")).hasSize(3);
+        var labels = new java.util.ArrayList<String>();
+        for (var question : exam.path("questions")) {
+            labels.add(question.path("label").asText());
+            org.assertj.core.api.Assertions.assertThat(question.path("situation").asText()).isNotBlank();
+        }
+        org.assertj.core.api.Assertions.assertThat(labels).containsExactly("Bế mạc", "Chào", "Cảm ơn");
+    }
+
+    @Test
+    void sampleExamRejectsUnavailableLabelInsteadOfCreatingAnUnscorableQuestion() throws Exception {
+        when(grader.labels()).thenReturn(List.of("Bế mạc", "Cảm ơn", "Đi"));
+        mvc.perform(post(PATH).with(jwt().jwt(j -> j.subject(OWNER)))
+            .contentType("application/json").content(json.writeValueAsBytes(Map.of("goal", "sample"))))
+            .andExpect(status().isServiceUnavailable());
+    }
+
+    @Test
     void aNewExamAvoidsThePreviousThreeLabelsWhenEnoughSignsRemain() throws Exception {
         var supported = List.of("Bệnh nhân", "Cá", "Học sinh", "Lây bệnh", "Rau",
             "Rẽ phải", "Trường học", "Xe đạp", "Xin lỗi", "Đi");

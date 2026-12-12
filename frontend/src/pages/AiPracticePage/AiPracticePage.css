@@ -126,6 +126,12 @@
 .practice-stage .cam-viewport {
   width: 100%;
 }
+.practice-camera-note {
+  margin: 0;
+  color: var(--practice-muted);
+  font-size: 0.85rem;
+  line-height: 1.4;
+}
 .practice-question .practice-step {
   font-weight: 700;
   color: var(--practice-accent);
@@ -299,6 +305,9 @@
 .practice-goals {
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 1rem;
+}
+.practice-goal:has(input[value="sample"]) {
+  grid-column: 1 / -1;
 }
 .practice-goal {
   position: relative;
@@ -1543,6 +1552,10 @@
 .practice-goal .practice-goal__icon.is-challenge {
   background: #fef3c7;
   color: #85520c;
+}
+.practice-goal .practice-goal__icon.is-sample {
+  background: #e9e3fa;
+  color: #5c4293;
 }
 .practice-goal__illustration polyline {
   stroke: currentColor;

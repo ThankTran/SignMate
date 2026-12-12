@@ -102,6 +102,30 @@
   font-size: 12px;
   text-align: center;
 }
+.cam-viewport__camera-source {
+  position: absolute;
+  top: 57px;
+  right: 12px;
+  z-index: 12;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  max-width: min(75%, 270px);
+  padding: 5px 8px;
+  border-radius: 9px;
+  background: rgba(15, 23, 20, 0.86);
+  color: #fff;
+  font-size: 12px;
+}
+.cam-viewport__camera-source select {
+  min-width: 0;
+  max-width: 190px;
+  color: #fff;
+  background: #355544;
+  border: 0;
+  border-radius: 5px;
+  padding: 4px;
+}
 
 @media (max-width: 380px) {
   .cam-viewport__zoom {

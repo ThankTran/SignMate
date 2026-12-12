@@ -24,7 +24,9 @@ import org.springframework.web.multipart.MultipartFile;
 @Transactional
 public class AiPracticeExamService {
     private static final int SIZE = 3;
+    private static final List<String> SAMPLE_LABELS = List.of("Bế mạc", "Chào", "Cảm ơn");
     private static final Map<String, String> SITUATIONS = Map.of(
+        "Bế mạc", "Bạn thông báo buổi sinh hoạt đã kết thúc.",
         "Cảm ơn", "Bạn vừa được một người bạn giúp đỡ.",
         "Xin lỗi", "Bạn vô tình làm gián đoạn việc của một người bạn.",
         "Chào", "Bạn gặp một người bạn trước giờ học.",
@@ -130,7 +132,8 @@ public class AiPracticeExamService {
 
     public Exam create(String goal, UUID retryQuestion) {
         boolean singleRetry = "retry".equals(goal) && retryQuestion != null;
-        if (!"review".equals(goal) && !"challenge".equals(goal) && !singleRetry) {
+        boolean sample = "sample".equals(goal) && retryQuestion == null;
+        if (!"review".equals(goal) && !"challenge".equals(goal) && !sample && !singleRetry) {
             throw ApiException.badRequest("Mục tiêu luyện tập không hợp lệ.");
         }
         var user = users.current();
@@ -143,18 +146,23 @@ public class AiPracticeExamService {
             where e.user_id=? and q.id=? and (q.score is not null or (? and q.skipped))
             """, (rs, n) -> new Draft(rs.getString(1), rs.getString(2)), user.id, retryQuestion, singleRetry).stream().findFirst()
             .orElseThrow(this::invalidQuestion);
-        String retryLabel = retry == null ? null : retry.label;
-        var previousLabels = active == null ? Set.<String>of() : active.questions.stream()
-            .map(Question::label).collect(java.util.stream.Collectors.toSet());
-        var candidates = candidates(user.id, goal, retryLabel, previousLabels);
-        if (retryLabel != null && (candidates.isEmpty() || !candidates.get(0).label.equals(retryLabel))) {
-            throw ApiException.badRequest("Ký hiệu này hiện chưa thể luyện lại. Hãy tạo đề luyện mới.");
+        List<Draft> draft;
+        if (sample) {
+            draft = sampleDraft();
+        } else {
+            String retryLabel = retry == null ? null : retry.label;
+            var previousLabels = active == null ? Set.<String>of() : active.questions.stream()
+                .map(Question::label).collect(java.util.stream.Collectors.toSet());
+            var candidates = candidates(user.id, goal, retryLabel, previousLabels);
+            if (retryLabel != null && (candidates.isEmpty() || !candidates.get(0).label.equals(retryLabel))) {
+                throw ApiException.badRequest("Ký hiệu này hiện chưa thể luyện lại. Hãy tạo đề luyện mới.");
+            }
+            if (!singleRetry && candidates.size() < SIZE) {
+                throw new ApiException(HttpStatus.SERVICE_UNAVAILABLE, "AI_EXAM_CATALOG_UNAVAILABLE",
+                    "Chưa có đủ ký hiệu trong danh mục luyện. Vui lòng thử lại sau.");
+            }
+            draft = singleRetry ? List.of(retry) : createDraft(candidates, goal, retryLabel);
         }
-        if (!singleRetry && candidates.size() < SIZE) {
-            throw new ApiException(HttpStatus.SERVICE_UNAVAILABLE, "AI_EXAM_CATALOG_UNAVAILABLE",
-                "Chưa có đủ ký hiệu trong danh mục luyện. Vui lòng thử lại sau.");
-        }
-        var draft = singleRetry ? List.of(retry) : createDraft(candidates, goal, retryLabel);
         users.currentForUpdate();
         active = latest(user.id);
         if (active != null && active.currentQuestion < active.questions.size()) {
@@ -168,6 +176,14 @@ public class AiPracticeExamService {
                 UUID.randomUUID(), id, i, question.label, question.situation);
         }
         return examFor(user.id, id);
+    }
+
+    private List<Draft> sampleDraft() {
+        if (!new HashSet<>(grader.labels()).containsAll(SAMPLE_LABELS)) {
+            throw new ApiException(HttpStatus.SERVICE_UNAVAILABLE, "AI_EXAM_CATALOG_UNAVAILABLE",
+                "Bộ đề mẫu chưa có đủ ký hiệu trong HandSign. Vui lòng thử lại sau.");
+        }
+        return SAMPLE_LABELS.stream().map(label -> new Draft(label, SITUATIONS.get(label))).toList();
     }
 
     public Grade grade(UUID id, UUID questionId, UUID requestId, MultipartFile video) {

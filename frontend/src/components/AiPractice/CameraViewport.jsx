@@ -14,6 +14,9 @@ const CameraViewport = ({
   cameraZoom = 1,
   zoomAvailable = false,
   onCameraZoom,
+  cameraDevices = [],
+  cameraDeviceId = "",
+  onCameraDeviceChange,
   videoRef: externalVideoRef,
   lastFrame,
   cameraError,
@@ -174,6 +177,23 @@ const CameraViewport = ({
           </button>
           <output>{cameraZoom.toFixed(1)}×</output>
         </div>
+      )}
+      {cameraOn && cameraDevices.length > 1 && onCameraDeviceChange && (
+        <label className="cam-viewport__camera-source">
+          Camera
+          <select
+            value={cameraDeviceId || cameraDevices[0].deviceId}
+            disabled={zoomLocked}
+            onChange={(event) => onCameraDeviceChange(event.target.value)}
+            aria-label="Chọn camera góc rộng nếu có"
+          >
+            {cameraDevices.map((device, index) => (
+              <option key={device.deviceId} value={device.deviceId}>
+                {device.label || `Camera ${index + 1}`}
+              </option>
+            ))}
+          </select>
+        </label>
       )}
 
       {/* ---- Video / Camera area ---- */}
