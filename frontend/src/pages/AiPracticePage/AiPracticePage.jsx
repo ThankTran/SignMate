@@ -28,6 +28,7 @@ import { useAuth } from "../../hooks/useAuth";
 import { useCurrentUser } from "../../hooks/useCurrentUser";
 import { useRewardsStore } from "../../hooks/useRewardsStore";
 import { api } from "../../services/api";
+import { createZoomedCameraStream, MAX_CAMERA_ZOOM, MIN_CAMERA_ZOOM } from "../../services/cameraZoom";
 import CameraViewport from "../../components/AiPractice/CameraViewport";
 import AiAnalyticsCard from "../../components/AiPractice/AiAnalyticsCard";
 import SignSample, { signSamplePoster } from "../../components/AiPractice/SignSample";
@@ -152,6 +153,9 @@ export default function AiPracticePage() {
   const [phase, setPhase] = useState("idle");
   const [countdown, setCountdown] = useState(3);
   const [stream, setStream] = useState(null);
+  const [cameraZoom, setCameraZoom] = useState(1);
+  const [zoomAvailable, setZoomAvailable] = useState(false);
+  const zoomRef = useRef(1);
   const cameraVideo = useRef(null);
   const sampleGuide = useRef(null);
   const summaryShare = useRef(null);
@@ -174,17 +178,31 @@ export default function AiPracticePage() {
   const [cameraError, setCameraError] = useState(null);
   const [loading, setLoading] = useState(true);
   const media = useRef(null),
+    sourceMedia = useRef(null),
+    zoomSession = useRef(null),
     recorder = useRef(null),
     recording = useRef(null);
   const request = useRef(null),
     generation = useRef(0),
     busyRef = useRef(false);
+  const stopCamera = () => {
+    zoomSession.current?.stop();
+    zoomSession.current = null;
+    sourceMedia.current?.getTracks().forEach((track) => track.stop());
+    sourceMedia.current = null;
+    media.current = null;
+  };
   const release = () => {
     clearTimeout(framingExpiry.current);
     setFraming(null);
-    media.current?.getTracks().forEach((track) => track.stop());
-    media.current = null;
+    stopCamera();
     setStream(null);
+    setZoomAvailable(false);
+  };
+  const changeCameraZoom = (value) => {
+    const next = Math.min(MAX_CAMERA_ZOOM, Math.max(MIN_CAMERA_ZOOM, Number(value) || 1));
+    zoomRef.current = next;
+    setCameraZoom(next);
   };
 
   const loadExam = useCallback(
@@ -240,7 +258,7 @@ export default function AiPracticePage() {
       request.current?.abort();
       controller.abort();
       if (recorder.current?.state === "recording") recorder.current.stop();
-      media.current?.getTracks().forEach((track) => track.stop());
+      stopCamera();
     };
   }, [loadExam]);
 
@@ -352,13 +370,27 @@ export default function AiPracticePage() {
         return;
       }
 
-      media.current = capture;
-      setStream(capture);
+      sourceMedia.current = capture;
+      let zoomed;
+      try {
+        zoomed = await createZoomedCameraStream(capture, zoomRef);
+      } catch {
+        zoomed = { stream: capture, supportsZoom: false, stop() {} };
+      }
+      if (token !== generation.current) {
+        zoomed.stop();
+        capture.getTracks().forEach((track) => track.stop());
+        return;
+      }
+      zoomSession.current = zoomed;
+      media.current = zoomed.stream;
+      setZoomAvailable(zoomed.supportsZoom);
+      setStream(zoomed.stream);
 
       const mimeType = ["video/webm;codecs=vp8", "video/webm", "video/mp4"].find((type) =>
         MediaRecorder.isTypeSupported(type),
       );
-      const current = new MediaRecorder(capture, {
+      const current = new MediaRecorder(zoomed.stream, {
         ...(mimeType ? { mimeType } : {}),
         videoBitsPerSecond: 1500000,
       });
@@ -967,6 +999,9 @@ export default function AiPracticePage() {
                 currentSign={label}
                 signLabel="Lượt thực hiện của bạn"
                 stream={stream}
+                cameraZoom={cameraZoom}
+                zoomAvailable={zoomAvailable}
+                onCameraZoom={changeCameraZoom}
                 framing={framing}
                 onFraming={onFraming}
                 cameraError={cameraError}

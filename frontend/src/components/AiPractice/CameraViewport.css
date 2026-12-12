@@ -61,6 +61,55 @@
   background: var(--color-neutral-900);
 }
 
+.cam-viewport__zoom {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 12;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 7px;
+  border-radius: 999px;
+  background: rgba(15, 23, 20, 0.86);
+  color: #fff;
+}
+
+.cam-viewport__zoom button {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border: 0;
+  border-radius: 50%;
+  background: #355544;
+  color: inherit;
+  cursor: pointer;
+}
+
+.cam-viewport__zoom button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.cam-viewport__zoom input {
+  width: 70px;
+  accent-color: #86e1c0;
+}
+
+.cam-viewport__zoom output {
+  min-width: 32px;
+  font-size: 12px;
+  text-align: center;
+}
+
+@media (max-width: 380px) {
+  .cam-viewport__zoom {
+    top: auto;
+    bottom: 58px;
+  }
+}
+
 /* Blinking red dot */
 .cam-viewport__rec-dot {
   width: 8px;

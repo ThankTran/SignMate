@@ -1,5 +1,5 @@
 import { useEffect, useRef } from "react";
-import { Camera, CameraOff, CircleDot, Hand, Info, Signal, Sparkles } from "lucide-react";
+import { Camera, CameraOff, CircleDot, Hand, Info, Minus, Plus, Signal, Sparkles } from "lucide-react";
 import { handSign } from "../../services/handSign";
 
 import "./CameraViewport.css";
@@ -11,6 +11,9 @@ const CameraViewport = ({
   signLabel,
   confidence,
   stream,
+  cameraZoom = 1,
+  zoomAvailable = false,
+  onCameraZoom,
   videoRef: externalVideoRef,
   lastFrame,
   cameraError,
@@ -89,6 +92,7 @@ const CameraViewport = ({
   const isIdle = phase === "idle";
   const isPaused = phase === "paused";
   const showLastFrame = !!lastFrame && (phase === "processing" || phase === "result");
+  const zoomLocked = phase === "countdown" || phase === "recording" || phase === "processing";
 
   const confidenceLabel = confidence >= 85 ? "HIGH" : confidence >= 60 ? "MEDIUM" : "LOW";
 
@@ -140,6 +144,37 @@ const CameraViewport = ({
           </span>
         )}
       </div>
+      {cameraOn && zoomAvailable && onCameraZoom && (
+        <div className="cam-viewport__zoom" role="group" aria-label="Phóng to thu nhỏ camera">
+          <button
+            type="button"
+            aria-label="Thu nhỏ camera"
+            disabled={zoomLocked || cameraZoom <= 1}
+            onClick={() => onCameraZoom(Math.round((cameraZoom - 0.1) * 10) / 10)}
+          >
+            <Minus size={15} aria-hidden="true" />
+          </button>
+          <input
+            type="range"
+            min="1"
+            max="2"
+            step="0.1"
+            value={cameraZoom}
+            disabled={zoomLocked}
+            aria-label="Mức phóng camera"
+            onChange={(event) => onCameraZoom(event.target.value)}
+          />
+          <button
+            type="button"
+            aria-label="Phóng to camera"
+            disabled={zoomLocked || cameraZoom >= 2}
+            onClick={() => onCameraZoom(Math.round((cameraZoom + 0.1) * 10) / 10)}
+          >
+            <Plus size={15} aria-hidden="true" />
+          </button>
+          <output>{cameraZoom.toFixed(1)}×</output>
+        </div>
+      )}
 
       {/* ---- Video / Camera area ---- */}
       <div className="cam-viewport__video">
