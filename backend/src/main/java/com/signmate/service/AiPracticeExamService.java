@@ -223,6 +223,16 @@ public class AiPracticeExamService {
         return new Grade(result, wallet, examFor(user, id), rewardPoints);
     }
 
+    public Exam abandon(UUID id) {
+        UUID user = users.currentForUpdate().id;
+        var exam = examFor(user, id);
+        if (exam.currentQuestion >= exam.questions.size()) return exam;
+        jdbc.update("update ai_practice_questions set skipped=true where exam_id=? and position>=? and result_json is null",
+            id, exam.currentQuestion);
+        jdbc.update("update ai_practice_exams set current_question=? where id=?", exam.questions.size(), id);
+        return examFor(user, id);
+    }
+
     public Exam advance(UUID id, UUID questionId, boolean skip) {
         UUID user = users.currentForUpdate().id;
         var exam = examFor(user, id);

@@ -137,6 +137,7 @@ export default function AiPracticePage() {
   const [overview, setOverview] = useState(null);
   const [goal, setGoal] = useState("review");
   const [exam, setExam] = useState(null);
+  const [showSetup, setShowSetup] = useState(false);
   const [feedback, setFeedback] = useState(null);
   const [rewardPoints, setRewardPoints] = useState(0);
   const [clip, setClip] = useState(null);
@@ -198,6 +199,20 @@ export default function AiPracticePage() {
     stopCamera();
     setStream(null);
     setZoomAvailable(false);
+  };
+  const returnToSetup = () => {
+    generation.current++;
+    request.current?.abort();
+    if (recorder.current?.state === "recording") recorder.current.stop();
+    release();
+    busyRef.current = false;
+    if (phase === "processing") setUncertain(true);
+    setPhase((current) => {
+      if (current === "processing") return "recorded";
+      return current === "recorded" || current === "result" ? current : "idle";
+    });
+    setError("");
+    setShowSetup(true);
   };
   const changeCameraZoom = (value) => {
     const next = Math.min(MAX_CAMERA_ZOOM, Math.max(MIN_CAMERA_ZOOM, Number(value) || 1));
@@ -318,6 +333,7 @@ export default function AiPracticePage() {
       const next = await api(path, { method: "POST", body });
       dismissedExam.current = null;
       setExam(next);
+      setShowSetup(false);
       setFeedback(null);
       setRewardPoints(0);
       setClip(null);
@@ -332,6 +348,27 @@ export default function AiPracticePage() {
   }
 
   const create = () => updateExam("/api/v1/ai-practice", { goal });
+  async function abandonExam() {
+    if (actionLock.current || !exam) return;
+    actionLock.current = true;
+    setPending(true);
+    setError("");
+    try {
+      await api(`/api/v1/ai-practice/${exam.id}/abandon`, { method: "POST" });
+      dismissedExam.current = exam.id;
+      setExam(null);
+      setFeedback(null);
+      setClip(null);
+      setReplays({});
+      setPhase("idle");
+      setShowSetup(false);
+    } catch (error) {
+      setError(error.message);
+    } finally {
+      actionLock.current = false;
+      setPending(false);
+    }
+  }
   const retrySign = (retryQuestion) =>
     updateExam("/api/v1/ai-practice", { goal: "review", retryQuestion });
   const advance = (skip = false) =>
@@ -604,7 +641,7 @@ export default function AiPracticePage() {
     };
   });
   const completed = exam && !question;
-  const showOverview = !loading && !loadFailed && !exam;
+  const showOverview = !loading && !loadFailed && (!exam || showSetup);
   useEffect(() => {
     if (!showOverview) return;
     const controller = new AbortController();
@@ -786,6 +823,19 @@ export default function AiPracticePage() {
             <h2 id="practice-goal">Bạn muốn luyện gì hôm nay?</h2>
             <p>3 câu, mỗi câu thực hiện một ký hiệu. Mỗi clip chấm thành công dùng 1 lượt.</p>
           </div>
+          {exam && question && (
+            <div className="practice-resume">
+              <p>Đề đang làm được lưu ở câu {question.position + 1} / {exam.questions.length}. Nếu muốn chọn đề khác, hãy bỏ đề này trước; kết quả đã chấm vẫn được giữ.</p>
+              <div className="practice-resume__actions">
+                <button className="practice-secondary" type="button" onClick={() => setShowSetup(false)} disabled={pending}>
+                  Tiếp tục đề đang làm <ArrowRight size={16} aria-hidden="true" />
+                </button>
+                <button className="practice-secondary" type="button" onClick={abandonExam} disabled={pending}>
+                  Bỏ đề cũ để tạo đề khác
+                </button>
+              </div>
+            </div>
+          )}
           <fieldset className="practice-goals">
             <legend className="sr-only">Mục tiêu luyện tập</legend>
             {[
@@ -858,7 +908,7 @@ export default function AiPracticePage() {
             ))}
           </fieldset>
           <div className="practice-create">
-            <button className="practice-primary" type="button" onClick={create} disabled={pending}>
+            <button className="practice-primary" type="button" onClick={create} disabled={pending || Boolean(exam && question)}>
               <Sparkles size={19} aria-hidden="true" />
               {pending ? "Đang tạo đề luyện…" : "Tạo đề luyện 3 câu"}
               {!pending && <ArrowRight size={18} aria-hidden="true" />}
@@ -963,7 +1013,7 @@ export default function AiPracticePage() {
           </ul>
         </section>
       )}
-      {question && (
+      {question && !showSetup && (
         <div className="practice-room">
           <aside className="practice-question" aria-labelledby="practice-question-title">
             <p className="practice-step">
@@ -1036,9 +1086,9 @@ export default function AiPracticePage() {
           </aside>
           <section className="practice-stage" aria-label="Khu vực quay và chấm clip">
             <div className="practice-stage__back">
-              <Link className="practice-secondary" to="/practice">
-                <ArrowLeft size={17} aria-hidden="true" /> Trở về luyện tập
-              </Link>
+              <button className="practice-secondary" type="button" onClick={returnToSetup}>
+                <ArrowLeft size={17} aria-hidden="true" /> Trở về tạo đề
+              </button>
               <span>Đề đang làm được lưu để bạn tiếp tục sau.</span>
             </div>
             {phase !== "recorded" && !review && (
@@ -1298,7 +1348,7 @@ export default function AiPracticePage() {
           </section>
         </div>
       )}
-      {completed && (
+      {completed && !showSetup && (
         <section className="practice-setup practice-summary" aria-labelledby="practice-summary">
           <div className="practice-summary__hero">
             <div className="practice-summary__ring">

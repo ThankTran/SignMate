@@ -1583,6 +1583,25 @@
   flex-wrap: wrap;
   gap: 0.75rem 1rem;
 }
+.practice-resume {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  padding: 0.9rem 1rem;
+  border: 1px solid var(--practice-line);
+  border-radius: 0.85rem;
+  background: #f1f8f4;
+}
+.practice-resume p {
+  margin: 0;
+}
+.practice-resume__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+}
 .practice-create p {
   display: flex;
   align-items: center;

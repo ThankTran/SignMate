@@ -35,4 +35,9 @@ public class AiPracticeExamController {
     public AiPracticeExamService.Exam advance(@PathVariable UUID id, @RequestBody Advance body) {
         return exams.advance(id, body.questionId(), body.skip());
     }
+
+    @PostMapping("/{id}/abandon")
+    public AiPracticeExamService.Exam abandon(@PathVariable UUID id) {
+        return exams.abandon(id);
+    }
 }

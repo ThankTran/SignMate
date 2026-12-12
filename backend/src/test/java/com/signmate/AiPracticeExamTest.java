@@ -58,6 +58,35 @@ class AiPracticeExamTest {
     }
 
     @Test
+    void abandoningAnExamKeepsGradedResultsAndAllowsAnotherWithoutCharging() throws Exception {
+        when(grader.labels()).thenReturn(List.of("Bế mạc", "Chào", "Cảm ơn"));
+        var exam = send(post(PATH), Map.of("goal", "sample"));
+        String id = exam.path("id").asText();
+        String firstQuestion = exam.path("questions").get(0).path("id").asText();
+        when(grader.evaluate(eq("Bế mạc"), any())).thenReturn(
+            json.readTree("{\"status\":\"correct\",\"form\":{\"score\":80}}"));
+        submit(id, firstQuestion, UUID.randomUUID()).andExpect(status().isOk());
+        int remaining = send(get("/api/v1/store"), null).path("wallet").path("free").asInt();
+
+        String abandonPath = PATH + "/" + id + "/abandon";
+        mvc.perform(post(abandonPath)).andExpect(status().isUnauthorized());
+        mvc.perform(post(abandonPath).with(jwt().jwt(j -> j.subject("other-ai-exam-user"))))
+            .andExpect(status().isConflict());
+        var abandoned = send(post(abandonPath), null);
+
+        org.assertj.core.api.Assertions.assertThat(abandoned.path("currentQuestion").asInt()).isEqualTo(3);
+        org.assertj.core.api.Assertions.assertThat(abandoned.path("questions").get(0).path("result").path("form").path("score").asInt()).isEqualTo(80);
+        org.assertj.core.api.Assertions.assertThat(abandoned.path("questions").get(0).path("skipped").asBoolean()).isFalse();
+        org.assertj.core.api.Assertions.assertThat(abandoned.path("questions").get(1).path("skipped").asBoolean()).isTrue();
+        org.assertj.core.api.Assertions.assertThat(abandoned.path("questions").get(2).path("skipped").asBoolean()).isTrue();
+        org.assertj.core.api.Assertions.assertThat(abandoned.path("stats").path("attemptsUsed").asInt()).isEqualTo(1);
+        org.assertj.core.api.Assertions.assertThat(send(get("/api/v1/store"), null).path("wallet").path("free").asInt()).isEqualTo(remaining);
+
+        var replacement = send(post(PATH), Map.of("goal", "sample"));
+        org.assertj.core.api.Assertions.assertThat(replacement.path("id").asText()).isNotEqualTo(id);
+    }
+
+    @Test
     void aNewExamAvoidsThePreviousThreeLabelsWhenEnoughSignsRemain() throws Exception {
         var supported = List.of("Bệnh nhân", "Cá", "Học sinh", "Lây bệnh", "Rau",
             "Rẽ phải", "Trường học", "Xe đạp", "Xin lỗi", "Đi");
