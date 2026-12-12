@@ -25,7 +25,6 @@ import {
   Flame,
 } from "lucide-react";
 import { useAuth } from "../../hooks/useAuth";
-import { useCurrentUser } from "../../hooks/useCurrentUser";
 import { useRewardsStore } from "../../hooks/useRewardsStore";
 import { api } from "../../services/api";
 import { createZoomedCameraStream, MAX_CAMERA_ZOOM, MIN_CAMERA_ZOOM } from "../../services/cameraZoom";
@@ -134,10 +133,7 @@ export default function AiPracticePage() {
   const remainingAttempts = wallet.free + wallet.paid;
   const exhausted = Boolean(store) && remainingAttempts === 0;
   const unavailable = !store || exhausted;
-  const profile = useCurrentUser();
   const [overview, setOverview] = useState(null);
-  const level = profile.curriculumLevel || "Cơ bản";
-  const levelCode = { "Cơ bản": "A1", "Trung cấp": "A2–B1", "Nâng cao": "B2" }[level];
   const [goal, setGoal] = useState("review");
   const [exam, setExam] = useState(null);
   const [feedback, setFeedback] = useState(null);
@@ -698,7 +694,7 @@ export default function AiPracticePage() {
       <header className="practice-header">
         <div>
           <h1 id="ai-practice-title">Luyện tập với AI</h1>
-          {!question && !completed && <p>AI sẽ tạo đề dựa trên những ký hiệu bạn đang học.</p>}
+          {!question && !completed && <p>Đề được chọn ngẫu nhiên từ các ký hiệu HandSign nhận diện được.</p>}
         </div>
         <div className="practice-wallet" aria-live="polite">
           <p className="practice-balance">
@@ -757,12 +753,12 @@ export default function AiPracticePage() {
               [
                 "review",
                 "Ôn ký hiệu đã học",
-                "Ôn lại các ký hiệu quen thuộc và những câu cần củng cố.",
+                "Ưu tiên ký hiệu đã học và câu cần củng cố; vẫn có thể gặp ký hiệu mới.",
               ],
               [
                 "challenge",
-                "Thử thách theo trình độ",
-                "Thử các ký hiệu phù hợp với cấp độ hiện tại.",
+                "Thử thách ngẫu nhiên",
+                "Chọn ngẫu nhiên từ toàn bộ danh mục ký hiệu model nhận diện được.",
               ],
             ].map(([value, title, description]) => (
               <label key={value} className="practice-goal">
@@ -791,13 +787,12 @@ export default function AiPracticePage() {
                           ? `Ưu tiên ${overview.needsReview} ký hiệu bạn cần củng cố.`
                           : overview.learned > 0
                             ? `Đã học ${overview.learned} ký hiệu · Sẵn sàng ôn tập`
-                            : "Bắt đầu với 3 ký hiệu giao tiếp cơ bản."}
+                            : "Khám phá ký hiệu trong danh mục HandSign."}
                       </span>
                     )
                   ) : (
                     <span className="practice-goal__context">
-                      Phù hợp cấp độ: {level}
-                      {levelCode && ` (${levelCode})`}
+                      Mỗi đề gồm 3 ký hiệu khác nhau; hạn chế lặp lại đề vừa làm.
                     </span>
                   )}
                   <span className="practice-goal__perks">
@@ -1338,7 +1333,7 @@ export default function AiPracticePage() {
               <p>
                 {needsReview.length
                   ? `Lần tới, hãy mở video mẫu của “${needsReview[0].label}” trước khi quay.`
-                  : "Bạn đã thực hiện đúng cả đề. Hãy thử mục tiêu Thử thách theo trình độ ở đề tiếp theo."}
+                  : "Bạn đã thực hiện đúng cả đề. Hãy thử mục tiêu Thử thách ngẫu nhiên ở đề tiếp theo."}
               </p>
             </div>
           </aside>

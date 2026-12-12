@@ -60,7 +60,7 @@ public class AiPracticeExamService {
     public record ExamStats(Double averageScore, int attemptsUsed, Integer rewardPoints) {}
     public record Grade(JsonNode result, StoreService.Store store, Exam exam, Integer rewardPoints) {}
     private record ExamRow(UUID id, String goal, int position) {}
-    private record Candidate(String label, String lesson, boolean learned, long chapter) {}
+    private record Candidate(String label, String lesson, boolean learned) {}
     private record Draft(String label, String situation) {}
     private record Receipt(JsonNode result, Integer reward) {}
 
@@ -146,7 +146,7 @@ public class AiPracticeExamService {
         String retryLabel = retry == null ? null : retry.label;
         var previousLabels = active == null ? Set.<String>of() : active.questions.stream()
             .map(Question::label).collect(java.util.stream.Collectors.toSet());
-        var candidates = candidates(user.id, goal, user.curriculumLevel, retryLabel, previousLabels);
+        var candidates = candidates(user.id, goal, retryLabel, previousLabels);
         if (retryLabel != null && (candidates.isEmpty() || !candidates.get(0).label.equals(retryLabel))) {
             throw ApiException.badRequest("Ký hiệu này hiện chưa thể luyện lại. Hãy tạo đề luyện mới.");
         }
@@ -225,11 +225,11 @@ public class AiPracticeExamService {
         return examFor(user, id);
     }
 
-    private List<Candidate> candidates(UUID user, String goal, String level, String retryLabel,
+    private List<Candidate> candidates(UUID user, String goal, String retryLabel,
         Set<String> previousLabels) {
-        var vocabulary = new HashMap<String, String>();
+        var vocabulary = new LinkedHashMap<String, String>();
         for (String label : grader.labels()) {
-            vocabulary.put(key(label), label);
+            vocabulary.putIfAbsent(key(label), label);
         }
         var course = jdbc.query("""
             select q.title, l.title as lesson, l.chapter_id, case when p.completed or p.theory_completed_at is not null
@@ -239,19 +239,17 @@ public class AiPracticeExamService {
              where l.published=true
              order by l.chapter_id, l.position, q.position, q.id
             """, (rs, n) -> new Candidate(vocabulary.get(key(rs.getString("title"))), rs.getString("lesson"),
-                rs.getBoolean("learned"), rs.getLong("chapter_id")), user);
+                rs.getBoolean("learned")), user);
         var scores = new HashMap<String, Double>();
         jdbc.query("""
             select q.label, q.score from ai_practice_questions q join ai_practice_exams e on e.id=q.exam_id
              where e.user_id=? and q.score is not null order by e.created_at desc
             """, rs -> { scores.putIfAbsent(rs.getString(1), rs.getDouble(2)); }, user);
-        long target = switch (level) {
-            case "Nâng cao" -> 9;
-            case "Trung cấp" -> 5;
-            default -> 1;
-        };
         var unique = new LinkedHashMap<String, Candidate>();
         course.stream().filter(c -> c.label != null).forEach(c -> unique.putIfAbsent(c.label, c));
+        for (String label : vocabulary.values()) {
+            unique.putIfAbsent(label, new Candidate(label, null, false));
+        }
         var selected = new ArrayList<Candidate>();
         if (retryLabel != null && unique.containsKey(retryLabel)) {
             selected.add(unique.remove(retryLabel));
@@ -262,11 +260,11 @@ public class AiPracticeExamService {
             pool = new ArrayList<>(fresh);
         }
         while (selected.size() < 9 && !pool.isEmpty()) {
-            int total = pool.stream().mapToInt(c -> candidateWeight(c, goal, scores, target)).sum();
+            int total = pool.stream().mapToInt(c -> candidateWeight(c, goal, scores)).sum();
             int draw = ThreadLocalRandom.current().nextInt(total);
             for (int index = 0; index < pool.size(); index++) {
                 var candidate = pool.get(index);
-                draw -= candidateWeight(candidate, goal, scores, target);
+                draw -= candidateWeight(candidate, goal, scores);
                 if (draw < 0) {
                     selected.add(pool.remove(index));
                     break;
@@ -276,12 +274,12 @@ public class AiPracticeExamService {
         return selected;
     }
 
-    private int candidateWeight(Candidate candidate, String goal, Map<String, Double> scores, long target) {
+    private int candidateWeight(Candidate candidate, String goal, Map<String, Double> scores) {
         if ("review".equals(goal)) {
             return 1 + (candidate.learned ? 4 : 0)
                 + (scores.getOrDefault(candidate.label, 100.0) < 70 ? 3 : 0);
         }
-        return 1 + (int) Math.max(0, 4 - Math.abs(candidate.chapter - target));
+        return 1;
     }
 
     private List<Draft> createDraft(List<Candidate> candidates, String goal, String retryLabel) {
@@ -314,7 +312,9 @@ public class AiPracticeExamService {
             }
         }
         return candidates.stream().limit(SIZE).map(candidate -> new Draft(candidate.label,
-            SITUATIONS.getOrDefault(candidate.label, "Bạn đang ôn nhóm ký hiệu trong bài “" + candidate.lesson + "”."))).toList();
+            SITUATIONS.getOrDefault(candidate.label, candidate.lesson == null
+                ? "Hãy thực hiện ký hiệu “" + candidate.label + "” trước camera."
+                : "Bạn đang ôn nhóm ký hiệu trong bài “" + candidate.lesson + "”."))).toList();
     }
 
     private Exam latest(UUID user) {

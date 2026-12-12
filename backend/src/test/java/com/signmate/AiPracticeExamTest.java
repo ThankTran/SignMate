@@ -59,8 +59,24 @@ class AiPracticeExamTest {
     }
 
     @Test
+    void anExamCanUseSignsSupportedByTheModelButAbsentFromPublishedLessons() throws Exception {
+        var supported = List.of("An ủi", "Ban ngày", "Băn khoăn");
+        when(grader.labels()).thenReturn(supported);
+        var exam = send(post(PATH), Map.of("goal", "challenge"));
+        var questions = exam.path("questions");
+        org.assertj.core.api.Assertions.assertThat(questions).hasSize(3);
+        var labels = new HashSet<String>();
+        for (var question : questions) {
+            labels.add(question.path("label").asText());
+            org.assertj.core.api.Assertions.assertThat(question.path("situation").asText())
+                .contains(question.path("label").asText()).doesNotContain("null");
+        }
+        org.assertj.core.api.Assertions.assertThat(labels).containsExactlyInAnyOrderElementsOf(supported);
+    }
+
+    @Test
     void reloadsExamAndChargesAValidClipExactlyOnce() throws Exception {
-        when(grader.labels()).thenReturn(List.of("Đi", "Học sinh", "Xin lỗi", "Ngoài giáo trình"));
+        when(grader.labels()).thenReturn(List.of("Đi", "Học sinh", "Xin lỗi"));
         var exam = send(post(PATH), Map.of("goal", "review"));
         String id = exam.path("id").asText();
         var questions = exam.path("questions");
