@@ -1,11 +1,13 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
+import { createZoomedCameraStream } from "../src/services/cameraZoom";
 import CameraViewport from "../src/components/AiPractice/CameraViewport";
 import "../src/index.css";
 import "../src/pages/AiPracticePage/AiPracticePage.css";
 function Fixture() {
   const [zoom, setZoom] = useState(1);
   const [stream, setStream] = useState(null);
+  const zoomRef = useRef(1);
   useEffect(() => {
     const canvas = document.createElement("canvas");
     canvas.width = new URLSearchParams(location.search).has("portrait") ? 480 : 640;
@@ -18,14 +20,26 @@ function Fixture() {
     paint();
     const source = canvas.captureStream(25);
     const timer = setInterval(paint, 40);
-    Promise.resolve().then(() => setStream(source));
+    let cancelled = false,
+      zoomed;
+    createZoomedCameraStream(source, zoomRef, {
+      aspectRatio: matchMedia("(max-width:768px)").matches ? 4 / 5 : undefined,
+    }).then((session) => {
+      zoomed = session;
+      if (cancelled) session.stop();
+      else setStream(session.stream);
+    });
     return () => {
+      cancelled = true;
+      zoomed?.stop();
       clearInterval(timer);
       source.getTracks().forEach((track) => track.stop());
     };
   }, []);
   const [device, setDevice] = useState("front");
-  const [phase, setPhase] = useState("preview");
+  const [phase, setPhase] = useState(
+    new URLSearchParams(location.search).get("phase") || "preview",
+  );
   return (
     <main className="ai-practice" style={{ padding: 16 }}>
       <div className="practice-room">
@@ -51,7 +65,10 @@ function Fixture() {
             framing={{ ready: true }}
             cameraZoom={zoom}
             zoomAvailable
-            onCameraZoom={setZoom}
+            onCameraZoom={(value) => {
+              zoomRef.current = value;
+              setZoom(value);
+            }}
             cameraDevices={[
               { deviceId: "front", label: "Camera trước" },
               { deviceId: "back", label: "Camera sau" },
@@ -59,8 +76,16 @@ function Fixture() {
             cameraDeviceId={device}
             onCameraDeviceChange={setDevice}
             captureAction={
-              <button className="practice-primary" onClick={() => setPhase("countdown")}>
-                Bắt đầu quay
+              <button
+                className={`practice-primary practice-record-control ${phase === "recording" ? "is-recording" : ""}`}
+                style={{ "--record-progress": "26.7%" }}
+                onClick={() => setPhase(phase === "recording" ? "recorded" : "countdown")}
+              >
+                <span
+                  className={phase === "recording" ? "practice-record-stop" : "practice-record-dot"}
+                  aria-hidden="true"
+                />
+                <span>{phase === "recording" ? "Dừng quay (00:04 / 00:15)" : "Bắt đầu quay"}</span>
               </button>
             }
           />

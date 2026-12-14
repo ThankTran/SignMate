@@ -151,6 +151,8 @@ export default function AiPracticePage() {
   const label = question?.label;
   const [phase, setPhase] = useState("idle");
   const [countdown, setCountdown] = useState(3);
+  const [recordingSeconds, setRecordingSeconds] = useState(0);
+  const recordingStartedAt = useRef(0);
   const [stream, setStream] = useState(null);
   const [cameraZoom, setCameraZoom] = useState(1);
   const [zoomAvailable, setZoomAvailable] = useState(false);
@@ -447,7 +449,7 @@ export default function AiPracticePage() {
       }
       let zoomed;
       try {
-        zoomed = await createZoomedCameraStream(capture, zoomRef);
+        zoomed = await createZoomedCameraStream(capture, zoomRef, { aspectRatio: window.matchMedia("(max-width: 768px)").matches ? 4 / 5 : undefined });
       } catch {
         zoomed = { stream: capture, supportsZoom: false, stop() {} };
       }
@@ -536,6 +538,8 @@ export default function AiPracticePage() {
         setCountdown(countdown - 1);
       } else {
         recorder.current.start(250);
+        recordingStartedAt.current = performance.now();
+        setRecordingSeconds(0);
         setPhase("recording");
       }
     }, 1000);
@@ -625,7 +629,10 @@ export default function AiPracticePage() {
   }
 
   useEffect(() => {
-    const timer = phase === "recording" ? setTimeout(stop, 15000) : null;
+    const timer = phase === "recording" ? setTimeout(stop, Math.max(0, 15000 - (performance.now() - recordingStartedAt.current))) : null;
+    const ticker = phase === "recording" ? setInterval(() => {
+      setRecordingSeconds(Math.min(15, Math.max(0, (performance.now() - recordingStartedAt.current) / 1000)));
+    }, 100) : null;
     const hide = () => {
       if (!document.hidden || !["starting", "preview", "countdown", "recording"].includes(phase))
         return;
@@ -639,6 +646,7 @@ export default function AiPracticePage() {
     document.addEventListener("visibilitychange", hide);
     return () => {
       clearTimeout(timer);
+      clearInterval(ticker);
       document.removeEventListener("visibilitychange", hide);
     };
   });
@@ -715,7 +723,7 @@ export default function AiPracticePage() {
     idle: ["Mở camera", start, unavailable],
     starting: ["Đang mở camera…", null, true],
     preview: ["Bắt đầu quay", beginCountdown, !framing?.ready],
-    countdown: [`Bắt đầu sau ${countdown} giây`, null, true],
+    countdown: [`Chuẩn bị… ${countdown}`, null, true],
     recording: ["Dừng quay", stop, false],
     recorded: ["Gửi chấm", submit, unavailable && !uncertain],
     processing: ["AI đang chấm…", null, true],
@@ -1113,12 +1121,15 @@ export default function AiPracticePage() {
                 captureAction={
                   cameraControl && (
                     <button
-                      className="practice-primary"
+                      className={`practice-primary practice-record-control ${phase === "recording" ? "is-recording" : ""}`}
+                      style={{"--record-progress": `${Math.min(100, recordingSeconds / 15 * 100)}%`}}
                       type="button"
                       disabled={disabled || busy}
                       onClick={onAction}
                     >
-                      {action}
+                      {phase === "preview" && <span className="practice-record-dot" aria-hidden="true" />}
+                      {phase === "recording" && <span className="practice-record-stop" aria-hidden="true" />}
+                      <span>{phase === "recording" ? `Dừng quay (00:${String(Math.floor(recordingSeconds)).padStart(2,"0")} / 00:15)` : action}</span>
                     </button>
                   )
                 }

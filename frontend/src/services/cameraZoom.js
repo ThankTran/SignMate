@@ -17,14 +17,15 @@ export function pinchCameraZoom(startZoom, startDistance, distance) {
   );
 }
 
-export function cameraZoomCrop(width, height, zoom) {
+export function cameraZoomCrop(width, height, zoom, aspectRatio = width / height) {
   const factor = Math.min(MAX_CAMERA_ZOOM, Math.max(MIN_CAMERA_ZOOM, Number(zoom) || 1));
-  const cropWidth = width / factor;
-  const cropHeight = height / factor;
+  const target = Number.isFinite(aspectRatio) && aspectRatio > 0 ? aspectRatio : width / height;
+  const cropWidth = Math.min(width, height * target) / factor;
+  const cropHeight = Math.min(height, width / target) / factor;
   return [(width - cropWidth) / 2, (height - cropHeight) / 2, cropWidth, cropHeight];
 }
 
-export async function createZoomedCameraStream(source, zoomRef) {
+export async function createZoomedCameraStream(source, zoomRef, { aspectRatio } = {}) {
   const video = document.createElement("video");
   video.muted = true;
   video.playsInline = true;
@@ -33,8 +34,16 @@ export async function createZoomedCameraStream(source, zoomRef) {
     await video.play();
     const canvas = document.createElement("canvas");
     const settings = source.getVideoTracks()[0]?.getSettings?.() || {};
-    canvas.width = video.videoWidth || settings.width || 640;
-    canvas.height = video.videoHeight || settings.height || 480;
+    const sourceWidth = video.videoWidth || settings.width || 640;
+    const sourceHeight = video.videoHeight || settings.height || 480;
+    const [, , outputWidth, outputHeight] = cameraZoomCrop(
+      sourceWidth,
+      sourceHeight,
+      1,
+      aspectRatio,
+    );
+    canvas.width = Math.round(outputWidth);
+    canvas.height = Math.round(outputHeight);
     const context = canvas.getContext("2d", { alpha: false });
     if (!context || typeof canvas.captureStream !== "function") {
       video.pause();
@@ -46,7 +55,7 @@ export async function createZoomedCameraStream(source, zoomRef) {
       if (video.readyState < 2) return;
       context.drawImage(
         video,
-        ...cameraZoomCrop(canvas.width, canvas.height, zoomRef.current),
+        ...cameraZoomCrop(sourceWidth, sourceHeight, zoomRef.current, aspectRatio),
         0,
         0,
         canvas.width,

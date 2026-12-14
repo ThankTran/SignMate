@@ -233,7 +233,7 @@ const CameraViewport = ({
         <div
           className="cam-viewport__video"
           ref={viewfinderRef}
-          style={{ aspectRatio: videoAspect }}
+          style={{ "--camera-aspect": videoAspect }}
           tabIndex={cameraOn && zoomAvailable ? 0 : undefined}
           role="group"
           aria-label="Khung camera. Chụm hoặc tách hai ngón để thu phóng; bàn phím dùng dấu cộng hoặc trừ."
@@ -353,6 +353,7 @@ const CameraViewport = ({
           {/* Centre countdown overlay */}
           {isCountdown && countdown > 0 && (
             <div className="cam-viewport__countdown" key={countdown}>
+              <span className="cam-viewport__countdown-label">Chuẩn bị…</span>
               <span className="cam-viewport__countdown-num">{countdown}</span>
             </div>
           )}

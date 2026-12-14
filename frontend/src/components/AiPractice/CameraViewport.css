@@ -859,3 +859,20 @@
 .cam-capture-panel .cam-viewport__video { touch-action: pan-y; }
 .cam-capture-panel .cam-viewport__video:focus-visible { outline: 2px solid #34d399; outline-offset: -3px; }
 .cam-viewport__pinch-level { position: absolute; right: 10px; top: 10px; z-index: 15; padding: 5px 9px; border-radius: 999px; background: #14251fe6; color: white; font-size: 13px; pointer-events: none; }
+
+/* Edge overlays sit on the live image, with no separate toolbar rows. */
+.cam-capture-panel .cam-viewport__video { aspect-ratio: var(--camera-aspect, 4 / 3); }
+.cam-capture-panel .cam-viewport__hud { position: absolute; top: 8px; left: 8px; right: 8px; z-index: 20; padding: 0; background: transparent; flex-wrap: nowrap; }
+.cam-viewport__hud .cam-viewport__badge { background: #14251fcc; }
+.cam-viewport__hud .cam-viewport__hud-button { background: #14251fcc; }
+.cam-capture-panel .cam-viewport__framing { position: absolute; inset: auto 10px 10px; z-index: 14; border-radius: 8px; padding: 6px 9px; background: #3b2d17db; }
+.cam-capture-panel .cam-viewport--ready .cam-viewport__framing { background: #103b2bdb; }
+.cam-viewport__countdown { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; }
+.cam-viewport__countdown-label { color: white; background: #14251fe6; padding: 5px 12px; border-radius: 999px; font-size: 15px; }
+.cam-capture-panel .cam-viewport__corners { inset: 16% 6% 13%; }
+@media (max-width: 768px) {
+  .cam-capture-panel .cam-viewport__video { aspect-ratio: 4 / 5; }
+  .cam-capture-panel .cam-viewport__video-element { object-fit: cover; }
+}
+
+.cam-viewport__badge--recording .cam-viewport__rec-dot { background: #ef4444; }
