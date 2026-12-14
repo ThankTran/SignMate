@@ -1,7 +1,7 @@
 import { curriculumLevel } from "../../utils/learningLevels";
 import { Link } from "react-router-dom";
 import Avatar from "../ui/Avatar";
-import { PanelLeftClose, PanelLeft } from "lucide-react";
+import { PanelLeftClose, PanelLeftOpen } from "lucide-react";
 
 import { sidebarItems } from "../../mockdata";
 import SidebarItem from "./SidebarItem";
@@ -15,8 +15,9 @@ const Sidebar = ({ collapsed = false, onToggle, user }) => {
       <div className="sidebar__header">
         <div className="sidebar__logo-wrapper">
           {/* Logo - dùng chung 1 ảnh cho cả 2 trạng thái */}
-          <Link to="/dashboard" aria-label="SignMate — Trang chủ">
-            <img src="/logo-signmate.png" alt="SignMate" className="sidebar__logo" />
+          <Link to="/dashboard" className="sidebar__brand" aria-label="SignMate — Trang chủ">
+            <img src="/logo-signmate.png" alt="" className="sidebar__logo" />
+            {!collapsed && <span className="sidebar__brand-name">SignMate</span>}
           </Link>
 
           {/* Nút toggle - chỉ hiện khi hover vào vùng logo */}
@@ -28,7 +29,7 @@ const Sidebar = ({ collapsed = false, onToggle, user }) => {
               aria-label={collapsed ? "Mở sidebar" : "Thu gọn sidebar"}
             >
               {collapsed ? (
-                <PanelLeft size={17} strokeWidth={1.8} />
+                <PanelLeftOpen size={17} strokeWidth={1.8} />
               ) : (
                 <PanelLeftClose size={17} strokeWidth={1.8} />
               )}

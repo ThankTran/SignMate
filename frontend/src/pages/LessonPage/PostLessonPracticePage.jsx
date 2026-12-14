@@ -125,8 +125,6 @@ export default function PostLessonPracticePage({ embeddedLesson = null }) {
   const [hearts, setHearts] = useState(() => stats?.hearts ?? maxHearts);
   const [nextHeartAt, setNextHeartAt] = useState(() => stats?.nextHeartAt ?? null);
   const [finished, setFinished] = useState(false);
-  const AUTO_NEXT_SECONDS = 15;
-  const [countdown, setCountdown] = useState(AUTO_NEXT_SECONDS);
 
   const exercise = suite.exercises[index];
   const isLast = index === total - 1;
@@ -196,7 +194,6 @@ export default function PostLessonPracticePage({ embeddedLesson = null }) {
         : answer === exercise.correctOptionId;
 
     if (isCorrect) {
-      setCountdown(AUTO_NEXT_SECONDS);
       setStatus("correct");
     } else {
       setStatus("wrong");
@@ -230,20 +227,6 @@ export default function PostLessonPracticePage({ embeddedLesson = null }) {
     setAnswer(null);
     setStatus(null);
   }, [isLast, total, mistakes, source, lesson.id, recordLesson]);
-
-  useEffect(() => {
-    if (status !== "correct") return undefined;
-    const intervalId = setInterval(() => {
-      setCountdown((prev) => (prev > 1 ? prev - 1 : 0));
-    }, 1000);
-    const timeoutId = setTimeout(() => {
-      handleNext();
-    }, AUTO_NEXT_SECONDS * 1000);
-    return () => {
-      clearInterval(intervalId);
-      clearTimeout(timeoutId);
-    };
-  }, [status, index, handleNext]);
 
   function handleRestartAll() {
     setIndex(0);
@@ -400,7 +383,6 @@ export default function PostLessonPracticePage({ embeddedLesson = null }) {
                 key={exercise.id}
                 exercise={exercise}
                 onComplete={() => {
-                  setCountdown(AUTO_NEXT_SECONDS);
                   setStatus("correct");
                 }}
                 onMistake={() => {
@@ -432,8 +414,8 @@ export default function PostLessonPracticePage({ embeddedLesson = null }) {
                   <strong>Chính xác!</strong>
                   <p>
                     {isLast
-                      ? `Tự động hoàn thành bài luyện tập sau ${countdown}s...`
-                      : `Tự động chuyển sang câu tiếp theo sau ${countdown}s...`}
+                      ? "Bấm Hoàn thành để xem kết quả bài luyện tập."
+                      : "Bạn có thể xem lại trước khi sang câu tiếp theo."}
                   </p>
                 </div>
               </div>
@@ -452,6 +434,12 @@ export default function PostLessonPracticePage({ embeddedLesson = null }) {
 
             {/* Footer Actions */}
             <footer className="plp-actions">
+              {status === "correct" && (
+                <button type="button" className="plp-btn plp-btn--primary" onClick={handleNext}>
+                  {isLast ? "Hoàn thành" : "Câu tiếp theo"}
+                  <ArrowRight size={18} />
+                </button>
+              )}
               {status === "wrong" && exercise.type !== "match_pairs" && (
                 <button
                   type="button"

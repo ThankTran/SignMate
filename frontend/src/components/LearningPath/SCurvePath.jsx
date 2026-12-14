@@ -55,14 +55,11 @@ const ChapterSection = ({
   const entryTone =
     positionedLessons[0]?.status === "completed"
       ? "done"
-      : positionedLessons[0]?.status === "active" ||
-          positionedLessons[0]?.status === "unlocked"
+      : positionedLessons[0]?.status === "active" || positionedLessons[0]?.status === "unlocked"
         ? "active"
         : "pending";
 
-  const quizTone = hasLessons
-    ? connectorTone(lastStep, chapter.quiz)
-    : "pending";
+  const quizTone = hasLessons ? connectorTone(lastStep, chapter.quiz) : "pending";
 
   return (
     <section
@@ -125,11 +122,7 @@ const ChapterSection = ({
                 return (
                   <g key={`seg-${lesson.id}`}>
                     {/* Underlying trench track */}
-                    <path
-                      d={d}
-                      className="lp-path-trench"
-                      strokeWidth="8"
-                    />
+                    <path d={d} className="lp-path-trench" strokeWidth="8" />
                     {/* Dotted journey line */}
                     <path
                       d={d}
@@ -171,12 +164,9 @@ const ChapterSection = ({
         {positionedLessons.map((lesson) => {
           const isActiveLesson = String(lesson.id) === String(activeLessonId);
           return (
-            <div
-              key={lesson.id}
-              ref={isActiveLesson ? activeRef : undefined}
-              className="lp-node-mount"
-            >
+            <div key={lesson.id} className="lp-node-mount">
               <LessonNode3D
+                nodeRef={isActiveLesson ? activeRef : undefined}
                 lesson={lesson}
                 chapter={chapter}
                 xPercent={lesson.xPercent}
@@ -187,11 +177,7 @@ const ChapterSection = ({
         })}
 
         {/* 3D Milestone Quiz Podium */}
-        <MilestoneNode3D
-          chapter={chapter}
-          xPercent={milestoneXPercent}
-          yPx={milestoneY}
-        />
+        <MilestoneNode3D chapter={chapter} xPercent={milestoneXPercent} yPx={milestoneY} />
       </div>
     </section>
   );
@@ -248,7 +234,13 @@ const SCurvePath = () => {
     if (hasAutoScrolledRef.current || !activeLessonId || !activeRef.current) return undefined;
     const timer = setTimeout(() => {
       hasAutoScrolledRef.current = true;
-      activeRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
+      activeRef.current?.scrollIntoView({
+        behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches
+          ? "instant"
+          : "smooth",
+        block: "center",
+        inline: "nearest",
+      });
     }, 80);
     return () => clearTimeout(timer);
   }, [activeLessonId]);
@@ -273,7 +265,13 @@ const SCurvePath = () => {
 
   const scrollToActive = () => {
     if (activeRef.current) {
-      activeRef.current.scrollIntoView({ behavior: "smooth", block: "center" });
+      activeRef.current.scrollIntoView({
+        behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches
+          ? "instant"
+          : "smooth",
+        block: "center",
+        inline: "nearest",
+      });
     }
   };
 
@@ -293,11 +291,7 @@ const SCurvePath = () => {
           {/* Chapter-to-chapter transition bridge */}
           {chapterIndex < chapters.length - 1 && (
             <div className="lp-chapter-bridge" aria-hidden="true">
-              <svg
-                className="lp-path-svg"
-                viewBox={`0 0 ${containerWidth} 110`}
-                fill="none"
-              >
+              <svg className="lp-path-svg" viewBox={`0 0 ${containerWidth} 110`} fill="none">
                 {/* Bridge trench */}
                 <path
                   d={`M ${containerWidth * 0.5},0 C ${containerWidth * 0.5},40 ${containerWidth * 0.5},70 ${containerWidth * 0.5},110`}

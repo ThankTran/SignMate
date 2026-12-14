@@ -1,4 +1,4 @@
-import { Menu } from "lucide-react";
+import { PanelLeftOpen } from "lucide-react";
 import { Link, useLocation } from "react-router-dom";
 import HeaderNotification from "./HeaderNotification";
 import HeaderSettings from "./HeaderSettings";
@@ -42,10 +42,20 @@ export default function Header({ notifications = [], mobile, onOpenMenu }) {
               onClick={onOpenMenu}
               aria-label="Mở menu điều hướng"
             >
-              <Menu size={22} />
+              <PanelLeftOpen size={22} strokeWidth={1.8} />
             </button>
-            <Link to="/dashboard" className="header__mobile-brand" aria-label="SignMate — Trang chủ">
-              <img src="/logo-signmate.png" alt="" width={28} height={28} className="header__mobile-logo" />
+            <Link
+              to="/dashboard"
+              className="header__mobile-brand"
+              aria-label="SignMate — Trang chủ"
+            >
+              <img
+                src="/logo-signmate.png"
+                alt=""
+                width={28}
+                height={28}
+                className="header__mobile-logo"
+              />
               <span className="header__mobile-title">{mobileTitle}</span>
             </Link>
           </>
