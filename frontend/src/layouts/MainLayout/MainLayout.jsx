@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { PanelLeftClose } from "lucide-react";
 import { Outlet, useLocation } from "react-router-dom";
 import Sidebar from "../../components/Sidebar/Sidebar";
 import Header from "../../components/Header/Header";
@@ -46,8 +47,13 @@ export default function MainLayout() {
         <h2 id="mobile-nav-title" className="sr-only">
           Điều hướng
         </h2>
-        <button className="drawer-close" onClick={() => setDrawer(null)} aria-label="Đóng menu">
-          ×
+        <button
+          type="button"
+          className="drawer-close"
+          onClick={() => setDrawer(null)}
+          aria-label="Đóng menu"
+        >
+          <PanelLeftClose size={22} strokeWidth={1.8} />
         </button>
         <div
           className="mobile-nav-drawer__body"
