@@ -332,7 +332,9 @@
   border: 2px solid var(--color-neutral-200);
   background: var(--color-white);
   cursor: pointer;
-  transition: border-color var(--duration-fast), background-color var(--duration-fast);
+  transition:
+    border-color var(--duration-fast),
+    background-color var(--duration-fast);
 }
 
 .plp-option-card:hover:not(:disabled) {
@@ -1036,7 +1038,9 @@
   place-items: center;
   cursor: pointer;
   box-shadow: var(--shadow-sm);
-  transition: transform 0.15s ease, background 0.15s ease;
+  transition:
+    transform 0.15s ease,
+    background 0.15s ease;
 }
 
 .plp-media__expand-btn:hover {
@@ -1086,7 +1090,9 @@
   display: grid;
   place-items: center;
   cursor: pointer;
-  transition: background 0.15s ease, transform 0.15s ease;
+  transition:
+    background 0.15s ease,
+    transform 0.15s ease;
 }
 
 .plp-fullscreen-close:hover {
@@ -1131,4 +1137,62 @@
     padding: 4px 8px;
     gap: 2px;
   }
+}
+
+.plp-video-carousel {
+  width: 100%;
+  max-width: 520px;
+  margin-inline: auto;
+  display: grid;
+  gap: 12px;
+}
+.plp-video-carousel__nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 14px;
+  font-weight: 600;
+}
+.plp-video-carousel__nav button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--color-neutral-300);
+  border-radius: 50%;
+  background: var(--color-white);
+  cursor: pointer;
+}
+.plp-video-carousel__nav button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.plp-video-carousel__stage {
+  padding: 10px;
+  border: 2px solid var(--color-neutral-200);
+  border-radius: 14px;
+  cursor: grab;
+  touch-action: pan-y;
+}
+.plp-video-carousel__stage:active {
+  cursor: grabbing;
+}
+.plp-video-carousel__stage .plp-media__video-wrap {
+  aspect-ratio: 16 / 9;
+}
+.plp-video-carousel__stage video {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.plp-video-carousel__hint {
+  margin: 0;
+  color: var(--color-neutral-700);
+  font-size: 13px;
+  line-height: 1.5;
+}
+.plp-video-carousel button:focus-visible {
+  outline: 3px solid var(--color-teal-500);
+  outline-offset: 3px;
 }

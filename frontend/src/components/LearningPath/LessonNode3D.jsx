@@ -22,7 +22,7 @@ const ICON_MAP = {
   smile: Smile,
 };
 
-const LessonNode3D = ({ lesson, chapter, xPercent, yPx }) => {
+const LessonNode3D = ({ lesson, chapter, xPercent, yPx, nodeRef }) => {
   const [isPopoverOpen, setIsPopoverOpen] = useState(false);
   const buttonRef = useRef(null);
 
@@ -35,16 +35,13 @@ const LessonNode3D = ({ lesson, chapter, xPercent, yPx }) => {
   const TopicIcon = ICON_MAP[lesson.icon] || PencilLine;
   const CenterIcon = isTheory ? BookOpen : TopicIcon;
 
-  const statusLabel = isCompleted
-    ? "Đã hoàn thành"
-    : isActive
-      ? "Đang học"
-      : "Bị khóa";
+  const statusLabel = isCompleted ? "Đã hoàn thành" : isActive ? "Đang học" : "Bị khóa";
 
   const kindLabel = isTheory ? "Lý thuyết" : "Thực hành";
 
   return (
     <div
+      ref={nodeRef}
       className={`lp-node3d-container lp-node3d-container--${lesson.status}`}
       style={{
         left: `${xPercent}%`,
@@ -65,9 +62,7 @@ const LessonNode3D = ({ lesson, chapter, xPercent, yPx }) => {
         aria-haspopup="dialog"
       >
         {/* Active Concentric Ripple / Beacon Ring */}
-        {isActive && !isCompleted && (
-          <span className="lp-node3d-beacon-ring" aria-hidden="true" />
-        )}
+        {isActive && !isCompleted && <span className="lp-node3d-beacon-ring" aria-hidden="true" />}
 
         {/* 3D Extrusion Pedestal */}
         <div className="lp-node3d-pedestal">
@@ -76,11 +71,7 @@ const LessonNode3D = ({ lesson, chapter, xPercent, yPx }) => {
             {/* Concentric Groove Ring */}
             <div className="lp-node3d-groove">
               <span className="lp-node3d-icon-wrap">
-                <CenterIcon
-                  className="lp-node3d-glyph"
-                  size={26}
-                  strokeWidth={2.4}
-                />
+                <CenterIcon className="lp-node3d-glyph" size={26} strokeWidth={2.4} />
               </span>
             </div>
           </div>

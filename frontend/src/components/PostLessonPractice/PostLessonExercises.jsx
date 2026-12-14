@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { Check, Hand, Play, RotateCcw } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { Check, ChevronLeft, ChevronRight, Hand, Play, RotateCcw } from "lucide-react";
 import SignMediaChip from "./SignMediaChip";
 
 function shuffleArray(list) {
@@ -9,6 +9,86 @@ function shuffleArray(list) {
     [arr[i], arr[j]] = [arr[j], arr[i]];
   }
   return arr;
+}
+
+function VideoAnswerCarousel({ items, onSelect, disabled = false, selectedId }) {
+  const [activeId, setActiveId] = useState(null);
+  const touchStart = useRef(null);
+  const index = Math.max(
+    0,
+    items.findIndex((item) => item.id === activeId),
+  );
+  const active = items[index];
+  if (!active) return null;
+
+  function move(direction) {
+    setActiveId(items[(index + direction + items.length) % items.length].id);
+  }
+
+  return (
+    <section
+      className="plp-video-carousel"
+      aria-label="Video đáp án"
+      aria-roledescription="băng chuyền"
+    >
+      <div className="plp-video-carousel__nav">
+        <button
+          type="button"
+          onClick={() => move(-1)}
+          disabled={items.length < 2}
+          aria-label="Video trước"
+        >
+          <ChevronLeft size={20} />
+        </button>
+        <span role="status" aria-live="polite">
+          Video {index + 1} / {items.length}
+        </span>
+        <button
+          type="button"
+          onClick={() => move(1)}
+          disabled={items.length < 2}
+          aria-label="Video tiếp theo"
+        >
+          <ChevronRight size={20} />
+        </button>
+      </div>
+      <div
+        className="plp-video-carousel__stage"
+        draggable={!disabled}
+        onDragStart={(event) => {
+          event.dataTransfer.setData("text/plain", active.id);
+          event.dataTransfer.effectAllowed = "copy";
+        }}
+        onTouchStart={(event) => {
+          const touch = event.touches[0];
+          touchStart.current = { x: touch.clientX, y: touch.clientY };
+        }}
+        onTouchEnd={(event) => {
+          const start = touchStart.current;
+          touchStart.current = null;
+          if (!start) return;
+          const touch = event.changedTouches[0];
+          const dx = touch.clientX - start.x;
+          if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(touch.clientY - start.y))
+            move(dx < 0 ? 1 : -1);
+        }}
+      >
+        <SignMediaChip key={active.id} media={active} hideLabel autoPlay />
+      </div>
+      <p className="plp-video-carousel__hint">
+        Vuốt trái / phải để xem video khác. Kéo video vào ô trả lời hoặc bấm chọn bên dưới.
+      </p>
+      <button
+        type="button"
+        className="plp-btn plp-btn--outline"
+        disabled={disabled}
+        aria-pressed={selectedId === active.id}
+        onClick={() => onSelect(active.id)}
+      >
+        {selectedId === active.id ? "Đã chọn video này" : "Chọn video này"}
+      </button>
+    </section>
+  );
 }
 
 export function VisualHint({ visualHint }) {
@@ -129,7 +209,7 @@ export function VideoFillBlankExercise({ exercise, value, status, onChange }) {
               setDragOver(false);
               if (status === "correct") return;
               const droppedId = e.dataTransfer.getData("text/plain");
-              if (droppedId) onChange(droppedId);
+              if (exercise.options.some((option) => option.id === droppedId)) onChange(droppedId);
             }}
             aria-label={
               selectedOption
@@ -147,35 +227,18 @@ export function VideoFillBlankExercise({ exercise, value, status, onChange }) {
             )}
           </button>
           {exercise.sentenceAfter && <span> {exercise.sentenceAfter}</span>}
-          {exercise.hintWord && <strong className="plp-sentence-box__hint"> {exercise.hintWord}</strong>}
+          {exercise.hintWord && (
+            <strong className="plp-sentence-box__hint"> {exercise.hintWord}</strong>
+          )}
         </p>
       </div>
 
-      <p className="plp-drag-tip">Kéo thẻ video thả vào ô trống hoặc chạm trực tiếp để chọn:</p>
-
-      <div className="plp-options-grid">
-        {exercise.options.map((opt) => {
-          const selected = value === opt.id;
-          const isCorrect = status === "correct" && opt.id === exercise.correctOptionId;
-          const isWrong = status === "wrong" && selected;
-
-          return (
-            <button
-              key={opt.id}
-              type="button"
-              draggable={status !== "correct"}
-              disabled={status === "correct"}
-              onDragStart={(e) => e.dataTransfer.setData("text/plain", opt.id)}
-              onClick={() => onChange(opt.id)}
-              className={`plp-option-card ${selected ? "is-selected" : ""} ${
-                isCorrect ? "is-correct" : ""
-              } ${isWrong ? "is-wrong" : ""}`}
-            >
-              <SignMediaChip media={opt} hideLabel />
-            </button>
-          );
-        })}
-      </div>
+      <VideoAnswerCarousel
+        items={exercise.options}
+        selectedId={value}
+        disabled={status === "correct"}
+        onSelect={onChange}
+      />
     </div>
   );
 }
@@ -341,6 +404,8 @@ export function MatchPairsExercise({ exercise, onComplete, onMistake }) {
 export function OrderSentenceExercise({ exercise, value = [], status, onChange }) {
   const [pool] = useState(() => shuffleArray(exercise.tokens));
   const [previewIdx, setPreviewIdx] = useState(-1);
+  const previewTimer = useRef(null);
+  useEffect(() => () => clearInterval(previewTimer.current), []);
 
   const selectedTokens = value
     .map((id) => exercise.tokens.find((t) => t.id === id))
@@ -349,12 +414,13 @@ export function OrderSentenceExercise({ exercise, value = [], status, onChange }
 
   function previewSequence() {
     if (!selectedTokens.length) return;
+    clearInterval(previewTimer.current);
     let i = 0;
     setPreviewIdx(0);
-    const timer = setInterval(() => {
+    previewTimer.current = setInterval(() => {
       i += 1;
       if (i >= selectedTokens.length) {
-        clearInterval(timer);
+        clearInterval(previewTimer.current);
         setPreviewIdx(-1);
       } else {
         setPreviewIdx(i);
@@ -371,11 +437,7 @@ export function OrderSentenceExercise({ exercise, value = [], status, onChange }
           </span>
           <div className="plp-order-tray__actions">
             {selectedTokens.length > 0 && status !== "correct" && (
-              <button
-                type="button"
-                className="plp-mini-btn"
-                onClick={() => onChange([])}
-              >
+              <button type="button" className="plp-mini-btn" onClick={() => onChange([])}>
                 <RotateCcw size={13} /> Xếp lại
               </button>
             )}
@@ -406,7 +468,24 @@ export function OrderSentenceExercise({ exercise, value = [], status, onChange }
                 <SignMediaChip media={tok} hideLabel />
               </button>
             ) : (
-              <div key={idx} className="plp-order-slot-empty">
+              <div
+                key={idx}
+                className="plp-order-slot-empty"
+                onDragOver={(event) => {
+                  if (status !== "correct") event.preventDefault();
+                }}
+                onDrop={(event) => {
+                  event.preventDefault();
+                  if (status === "correct") return;
+                  const id = event.dataTransfer.getData("text/plain");
+                  if (availableTokens.some((token) => token.id === id)) {
+                    const next = [...value];
+                    next.splice(idx, 0, id);
+                    onChange(next);
+                  }
+                }}
+                aria-label={`Vị trí ${idx + 1}: thả video để thêm vào chuỗi`}
+              >
                 <span>{idx + 1}</span>
               </div>
             );
@@ -415,19 +494,11 @@ export function OrderSentenceExercise({ exercise, value = [], status, onChange }
       </div>
 
       {availableTokens.length > 0 && (
-        <div className="plp-order-pool" aria-label="Kho thẻ ký hiệu">
-          {availableTokens.map((tok) => (
-            <button
-              key={tok.id}
-              type="button"
-              disabled={status === "correct"}
-              onClick={() => onChange([...value, tok.id])}
-              className="plp-order-chip"
-            >
-              <SignMediaChip media={tok} hideLabel />
-            </button>
-          ))}
-        </div>
+        <VideoAnswerCarousel
+          items={availableTokens}
+          disabled={status === "correct"}
+          onSelect={(id) => onChange([...value, id])}
+        />
       )}
     </div>
   );
