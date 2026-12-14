@@ -11,7 +11,7 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 @Transactional
 public class StoreService {
-    private static final int DAILY_FREE = 2;
+    private static final int DAILY_FREE = 5;
     private static final int PRACTICE_REWARD = 30;
     private final UserService users;
     private final JdbcTemplate jdbc;

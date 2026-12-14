@@ -12,9 +12,11 @@
 }
 
 .practice-page {
-  width: min(100%, 75rem);
-  margin-inline: auto;
-  padding: clamp(1rem, 3vw, 2.25rem);
+  width: 100%;
+  max-width: none;
+  margin-inline: 0;
+  padding: var(--space-5) var(--page-gutter, 50px);
+  box-sizing: border-box;
   scroll-margin-top: 1rem;
 }
 
@@ -339,4 +341,48 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .practice-page *, .practice-modal * { animation: none !important; transition: none !important; }
+}
+
+/* Page headings share the same left edge as the game list and other tabs. */
+.practice-page > .practice-hero {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+
+/* Video gestures and answer selection use distinct surfaces. */
+.practice-video__preview { display: block; width: 100%; padding: 0; overflow: hidden; border: 0; border-radius: 10px; background: #141b18; cursor: zoom-in; }
+.practice-video__preview video { display: block; pointer-events: none; margin: 0; border-radius: 0; }
+.practice-video__error { display: grid; gap: 8px; padding: 8px; }
+.practice-video-modal.ui-modal { width: min(92vw, 900px); max-height: 92dvh; padding: 12px; background: #fff; }
+.practice-video-modal header { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 10px; }
+.practice-video-modal h2 { margin: 0; font-size: 18px; }
+.practice-video-modal video { display: block; width: 100%; max-height: 75dvh; object-fit: contain; background: #141b18; }
+.practice-match-drag { user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.practice-match-drag[data-drag-disabled="false"] { touch-action: none; cursor: grab; }
+.practice-match-drag:active { cursor: grabbing; }
+.practice-match-drag .practice-video__preview { cursor: inherit; }
+.practice-match-select { border: 0; border-radius: 6px; background: transparent; }
+.practice-match-term { align-items: center; text-align: left; min-height: 72px; border-style: dashed; }
+.practice-match-term.is-drop-target { outline: 3px solid var(--practice-accent); outline-offset: -3px; background: var(--practice-tint); }
+.practice-drag-preview { position: fixed; transform: translate(-50%,-120%); z-index: 3000; pointer-events: none; padding: 12px 20px; background: #155d48; color: white; border-radius: 10px; font-weight: 700; }
+.practice-answer-viewer { display: grid; gap: 10px; width: min(100%, 32rem); margin-inline: auto; }
+.practice-answer-viewer__nav { display: flex; align-items: center; justify-content: space-between; gap: 12px; font-weight: 700; font-size: 14px; }
+.practice-answer-viewer__video { touch-action: pan-y; }
+.practice-answer-viewer > p, .practice-answer-hint { font-size: 13px; line-height: 1.5; color: var(--practice-muted); }
+.practice-answer-fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
+.practice-answer-fieldset legend { padding: 0; margin-bottom: 10px; font-size: 15px; font-weight: 700; }
+.practice-answer-radio { min-height: 56px; gap: 10px; padding: 10px 12px; }
+.practice-answer-letter { display: grid; place-items: center; width: 28px; height: 28px; flex-shrink: 0; border-radius: 7px; background: #eef2ef; color: var(--practice-ink); }
+.practice-answer-label { flex: 1; min-width: 0; }
+.practice-answer-mark { display: grid; place-items: center; flex-shrink: 0; width: 20px; height: 20px; border: 1.5px solid #8b9d92; border-radius: 50%; }
+.practice-answer-radio[aria-checked="true"] .practice-answer-mark { background: var(--practice-accent); color: white; border-color: var(--practice-accent); }
+@media (max-width: 600px) {
+  .practice-answer-fieldset .practice-options { grid-template-columns: 1fr; }
+  .practice-matching { gap: 10px; }
+  .practice-matching h3 { font-size: 14px; }
+  .practice-match-select { font-size: 12px; padding-inline: 4px; flex-wrap: wrap; }
+  .practice-match-term { font-size: 14px; }
+  .practice-actions--end .practice-button--primary { min-height: 52px; }
 }

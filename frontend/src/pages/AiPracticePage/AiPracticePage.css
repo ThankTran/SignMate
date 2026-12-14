@@ -1695,3 +1695,35 @@
   border-color: transparent;
   background: #dff3e9;
 }
+
+.practice-room { grid-template-areas: "nav nav" "stage question"; }
+.practice-room__nav { grid-area: nav; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.practice-room__nav .practice-step { font-size: 14px; font-weight: 700; white-space: nowrap; color: var(--practice-accent); }
+@media (max-width: 840px) {
+  .practice-room { grid-template-areas: "nav" "question" "stage"; gap: 12px; }
+}
+@media (max-width: 768px) {
+  .practice-question { padding: 14px; gap: 10px; }
+  .practice-question .practice-situation { padding: 10px 12px; }
+  .practice-question .practice-prompt > p { display: none; }
+  .practice-question .practice-prompt h2 { font-size: 24px; }
+  .practice-question .practice-demo-preview { min-height: 44px; padding: 8px 12px; font-size: 14px; }
+  .practice-question .practice-demo-preview img { display: none; }
+  .practice-question .practice-demo-preview:has(img) { grid-template-columns: auto 1fr; }
+  .practice-camera-note { font-size: 12px; line-height: 1.4; }
+  .practice-stage { gap: 8px; padding-bottom: 24px; }
+  .practice-stage .cam-viewport { min-height: 0; }
+  .practice-room__nav .practice-secondary { min-height: 44px; padding: 8px 12px; }
+}
+
+.ai-practice .cam-capture-panel__actions .practice-primary { min-height: 52px; width: 100%; border-radius: 999px; justify-content: center; }
+@media (max-width: 768px) {
+  .practice-question .practice-demo-preview:has(img) { min-height: 44px; background: #edf7f2; color: #16513e; }
+}
+
+.practice-record-control { position: relative; overflow: hidden; isolation: isolate; gap: 10px; }
+.practice-record-dot { width: 14px; height: 14px; flex-shrink: 0; border-radius: 50%; background: #ef4444; border: 2px solid #fff; }
+.practice-record-stop { width: 14px; height: 14px; flex-shrink: 0; border-radius: 3px; background: white; }
+.ai-practice .practice-record-control.is-recording { background: #a12c32; border-color: #a12c32; color: white; font-variant-numeric: tabular-nums; }
+.practice-record-control.is-recording::after { content: ""; position: absolute; left: 0; bottom: 0; width: var(--record-progress, 0%); height: 5px; background: #fff; transition: width .1s linear; pointer-events: none; }
+@media (prefers-reduced-motion: reduce) { .practice-record-control.is-recording::after { transition: none; } }

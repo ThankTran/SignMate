@@ -1,48 +1,66 @@
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { Hand, Maximize2, Play, RotateCcw, X } from "lucide-react";
+import { Hand, X } from "lucide-react";
 import { useTheoryVideo } from "../../hooks/useTheoryVideo";
 
 export default function SignMediaChip({
   media,
   compact = false,
   hideLabel = false,
-  autoPlay = false,
+  autoPlay = true,
+  interactive = true,
 }) {
   const videoRef = useRef(null);
   const [failedUrl, setFailedUrl] = useState(null);
-  const [playing, setPlaying] = useState(false);
   const [fullscreen, setFullscreen] = useState(false);
   const { segment, error } = useTheoryVideo(media?.videoUrl ? null : media?.videoLabel);
   const resolvedVideoUrl =
-    media?.videoUrl || segment?.videoUrl || (error || !media?.videoLabel ? media?.fallbackVideoUrl : null) || null;
+    media?.videoUrl ||
+    segment?.videoUrl ||
+    (error || !media?.videoLabel ? media?.fallbackVideoUrl : null) ||
+    null;
   const hasVideo = Boolean(resolvedVideoUrl) && failedUrl !== resolvedVideoUrl;
 
   useEffect(() => {
     if (!fullscreen) return undefined;
+    const inlineVideo = videoRef.current;
     const onKeyDown = (e) => {
       if (e.key === "Escape") setFullscreen(false);
     };
     window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
-  }, [fullscreen]);
-
-  function togglePlay(e) {
-    e?.stopPropagation?.();
-    const video = videoRef.current;
-    if (!video) return;
-    if (video.paused || video.ended) {
-      if (video.ended) video.currentTime = 0;
-      video.play().catch(() => {});
-    } else {
-      video.pause();
-    }
-  }
+    return () => {
+      window.removeEventListener("keydown", onKeyDown);
+      if (autoPlay && inlineVideo?.isConnected) inlineVideo.play().catch(() => {});
+    };
+  }, [fullscreen, autoPlay]);
 
   return (
     <div className={`plp-media ${compact ? "plp-media--compact" : ""}`}>
       {hasVideo ? (
-        <div className="plp-media__video-wrap">
+        <div
+          className="plp-media__video-wrap"
+          role={interactive ? "button" : undefined}
+          tabIndex={interactive ? 0 : undefined}
+          aria-label={interactive ? "Phóng to video ký hiệu" : undefined}
+          onClick={(event) => {
+            if (!interactive) return;
+            event.stopPropagation();
+            videoRef.current?.pause();
+            setFullscreen(true);
+          }}
+          onKeyDown={(event) => {
+            if (
+              interactive &&
+              event.target === event.currentTarget &&
+              ["Enter", " "].includes(event.key)
+            ) {
+              event.preventDefault();
+              event.stopPropagation();
+              videoRef.current?.pause();
+              setFullscreen(true);
+            }
+          }}
+        >
           <video
             key={resolvedVideoUrl}
             ref={videoRef}
@@ -52,31 +70,8 @@ export default function SignMediaChip({
             loop
             autoPlay={autoPlay}
             preload="metadata"
-            onPlay={() => setPlaying(true)}
-            onPause={() => setPlaying(false)}
-            onEnded={() => setPlaying(false)}
             onError={() => setFailedUrl(resolvedVideoUrl)}
           />
-          <button
-            type="button"
-            className="plp-media__expand-btn"
-            onClick={(e) => {
-              e.stopPropagation();
-              setFullscreen(true);
-            }}
-            aria-label="Phóng to toàn màn hình"
-            title="Phóng to toàn màn hình"
-          >
-            <Maximize2 size={14} />
-          </button>
-          <button
-            type="button"
-            className="plp-media__play-btn"
-            onClick={togglePlay}
-            aria-label={playing ? `Tạm dừng video ${media.term}` : `Phát video ${media.term}`}
-          >
-            {playing ? <RotateCcw size={14} /> : <Play size={14} fill="currentColor" />}
-          </button>
         </div>
       ) : (
         <div className="plp-media__fallback" aria-label={`Minh họa ký hiệu ${media?.term || ""}`}>

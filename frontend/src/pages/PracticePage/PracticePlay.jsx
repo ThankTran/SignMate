@@ -133,7 +133,7 @@ export default function PracticePlay({ initial, onExit, onResult, reload }) {
           <>
             <p className="practice-eyebrow">{matching ? "Nhóm" : "Lượt"} {round.number}/{matching ? summary.totalRounds / 5 : summary.totalRounds}</p>
             <h2>{round.prompt}</h2>
-            {matching && <p>Chọn một video, sau đó chọn từ tiếng Việt tương ứng.</p>}
+            {matching && <p>Kéo video thả vào từ tương ứng. Chạm video để phóng to. Bạn cũng có thể chọn Video rồi chọn từ để ghép.</p>}
             {matching ? (
               <MatchingRound key={round.number} round={round} selected={selected} onSelect={(id) => {
                 setSelected(id);

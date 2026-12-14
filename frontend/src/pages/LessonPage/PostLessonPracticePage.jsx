@@ -175,7 +175,9 @@ export default function PostLessonPracticePage({ embeddedLesson = null }) {
   function canCheck() {
     if (status === "correct" || hearts <= 0) return false;
     if (exercise.type === "order_sentence") {
-      return Array.isArray(answer) && answer.length === exercise.tokens.length;
+      return (
+        Array.isArray(answer) && answer.length === exercise.tokens.length && answer.every(Boolean)
+      );
     }
     if (exercise.type === "match_pairs") {
       return false;

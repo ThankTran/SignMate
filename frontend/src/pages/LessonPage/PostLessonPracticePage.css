@@ -183,21 +183,6 @@
   object-fit: contain;
 }
 
-.plp-media__play-btn {
-  position: absolute;
-  right: 8px;
-  bottom: 8px;
-  width: 34px;
-  height: 34px;
-  border-radius: 50%;
-  border: 0;
-  background: rgba(255, 255, 255, 0.9);
-  color: var(--color-teal-800);
-  display: grid;
-  place-items: center;
-  cursor: pointer;
-}
-
 .plp-media__fallback {
   width: 100%;
   min-height: 96px;
@@ -1024,29 +1009,6 @@
 }
 
 /* Fullscreen Video Button & Modal */
-.plp-media__expand-btn {
-  position: absolute;
-  top: 8px;
-  right: 8px;
-  width: 32px;
-  height: 32px;
-  border-radius: 50%;
-  border: 0;
-  background: rgba(255, 255, 255, 0.9);
-  color: var(--color-teal-800);
-  display: grid;
-  place-items: center;
-  cursor: pointer;
-  box-shadow: var(--shadow-sm);
-  transition:
-    transform 0.15s ease,
-    background 0.15s ease;
-}
-
-.plp-media__expand-btn:hover {
-  background: var(--color-white);
-  transform: scale(1.06);
-}
 
 .plp-fullscreen-backdrop {
   position: fixed;
@@ -1173,7 +1135,7 @@
   border: 2px solid var(--color-neutral-200);
   border-radius: 14px;
   cursor: grab;
-  touch-action: pan-y;
+  touch-action: none;
 }
 .plp-video-carousel__stage:active {
   cursor: grabbing;
@@ -1195,4 +1157,116 @@
 .plp-video-carousel button:focus-visible {
   outline: 3px solid var(--color-teal-500);
   outline-offset: 3px;
+}
+
+.plp-media__video-wrap:focus-visible {
+  outline: 2px solid var(--color-teal-500);
+  outline-offset: -3px;
+}
+.plp-video-carousel__stage {
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+.plp-video-carousel__stage video {
+  pointer-events: none;
+}
+.plp-order-slot-empty.is-drag-over {
+  border-color: var(--color-teal-600);
+  background: var(--color-teal-50);
+}
+.plp-video-drag-preview {
+  position: fixed;
+  transform: translate(-50%, -120%);
+  z-index: 3000;
+  pointer-events: none;
+  padding: 12px 20px;
+  border-radius: 12px;
+  background: var(--color-teal-700);
+  color: white;
+  font-weight: 700;
+}
+
+/* Matching video cards: preview above, one integrated selection row below. */
+.plp-match-card--video {
+  justify-content: flex-start;
+  padding: 6px 6px 0;
+  border-width: 1px;
+  border-radius: 14px;
+  overflow: hidden;
+  cursor: default;
+}
+.plp-match-card--video .plp-media__video-wrap {
+  border-radius: 9px;
+}
+.plp-match-card--video .plp-media {
+  gap: 0;
+}
+.plp-match-card__select {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  width: calc(100% + 12px);
+  min-height: 48px;
+  margin: 6px -6px 0;
+  padding: 8px 12px;
+  border: 0;
+  border-top: 1px solid var(--color-neutral-200);
+  background: var(--color-neutral-50);
+  color: var(--color-neutral-700);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+.plp-match-card__index {
+  font-size: 12px;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.plp-match-card__selection {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-weight: 700;
+}
+.plp-match-card__select:focus-visible {
+  outline: 2px solid var(--color-teal-600);
+  outline-offset: -3px;
+}
+.plp-match-card--video.is-selected {
+  border-color: var(--color-teal-600);
+  background: var(--color-teal-50);
+}
+.plp-match-card--video.is-selected .plp-match-card__select {
+  background: var(--color-teal-50);
+  color: var(--color-teal-800);
+  border-color: var(--color-teal-200);
+}
+.plp-match-card--video.is-matched {
+  opacity: 1;
+}
+.plp-match-card--video.is-matched .plp-match-card__select {
+  background: var(--color-green-50);
+  color: var(--color-green-700);
+  cursor: default;
+}
+.plp-match-card--video.is-wrong .plp-match-card__select {
+  background: var(--color-coral-50);
+  color: var(--color-coral-700);
+}
+@media (hover: hover) {
+  .plp-match-card__select:not(:disabled):hover {
+    background: var(--color-teal-50);
+    color: var(--color-teal-800);
+  }
+}
+@media (max-width: 380px) {
+  .plp-match-card__select {
+    padding-inline: 8px;
+    font-size: 12px;
+  }
+  .plp-match-card__index {
+    font-size: 11px;
+  }
 }

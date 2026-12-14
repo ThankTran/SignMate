@@ -17,7 +17,7 @@ const Sidebar = ({ collapsed = false, onToggle, user }) => {
           {/* Logo - dùng chung 1 ảnh cho cả 2 trạng thái */}
           <Link to="/dashboard" className="sidebar__brand" aria-label="SignMate — Trang chủ">
             <img src="/logo-signmate.png" alt="" className="sidebar__logo" />
-            {!collapsed && <span className="sidebar__brand-name">SignMate</span>}
+            {!collapsed && <img src="/signmate_text.png" alt="" className="sidebar__brand-name" />}
           </Link>
 
           {/* Nút toggle - chỉ hiện khi hover vào vùng logo */}

@@ -1,3 +1,4 @@
+import { resumableAiPracticeExam } from "../../utils/aiPracticeResume";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import {
@@ -150,6 +151,8 @@ export default function AiPracticePage() {
   const label = question?.label;
   const [phase, setPhase] = useState("idle");
   const [countdown, setCountdown] = useState(3);
+  const [recordingSeconds, setRecordingSeconds] = useState(0);
+  const recordingStartedAt = useRef(0);
   const [stream, setStream] = useState(null);
   const [cameraZoom, setCameraZoom] = useState(1);
   const [zoomAvailable, setZoomAvailable] = useState(false);
@@ -237,7 +240,8 @@ export default function AiPracticePage() {
       setLoadFailed(false);
       setError("");
       try {
-        const current = await api("/api/v1/ai-practice", { signal });
+        const latest = await api("/api/v1/ai-practice", { signal });
+        const current = resumableAiPracticeExam(latest);
         if (signal?.aborted) return;
         const saved = practiceResume?.uid === uid ? practiceResume : null;
         const activeQuestion = current?.questions[current.currentQuestion];
@@ -445,7 +449,7 @@ export default function AiPracticePage() {
       }
       let zoomed;
       try {
-        zoomed = await createZoomedCameraStream(capture, zoomRef);
+        zoomed = await createZoomedCameraStream(capture, zoomRef, { aspectRatio: window.matchMedia("(max-width: 768px)").matches ? 4 / 5 : undefined });
       } catch {
         zoomed = { stream: capture, supportsZoom: false, stop() {} };
       }
@@ -534,6 +538,8 @@ export default function AiPracticePage() {
         setCountdown(countdown - 1);
       } else {
         recorder.current.start(250);
+        recordingStartedAt.current = performance.now();
+        setRecordingSeconds(0);
         setPhase("recording");
       }
     }, 1000);
@@ -623,7 +629,10 @@ export default function AiPracticePage() {
   }
 
   useEffect(() => {
-    const timer = phase === "recording" ? setTimeout(stop, 15000) : null;
+    const timer = phase === "recording" ? setTimeout(stop, Math.max(0, 15000 - (performance.now() - recordingStartedAt.current))) : null;
+    const ticker = phase === "recording" ? setInterval(() => {
+      setRecordingSeconds(Math.min(15, Math.max(0, (performance.now() - recordingStartedAt.current) / 1000)));
+    }, 100) : null;
     const hide = () => {
       if (!document.hidden || !["starting", "preview", "countdown", "recording"].includes(phase))
         return;
@@ -637,6 +646,7 @@ export default function AiPracticePage() {
     document.addEventListener("visibilitychange", hide);
     return () => {
       clearTimeout(timer);
+      clearInterval(ticker);
       document.removeEventListener("visibilitychange", hide);
     };
   });
@@ -713,7 +723,7 @@ export default function AiPracticePage() {
     idle: ["Mở camera", start, unavailable],
     starting: ["Đang mở camera…", null, true],
     preview: ["Bắt đầu quay", beginCountdown, !framing?.ready],
-    countdown: [`Bắt đầu sau ${countdown} giây`, null, true],
+    countdown: [`Chuẩn bị… ${countdown}`, null, true],
     recording: ["Dừng quay", stop, false],
     recorded: ["Gửi chấm", submit, unavailable && !uncertain],
     processing: ["AI đang chấm…", null, true],
@@ -1015,10 +1025,13 @@ export default function AiPracticePage() {
       )}
       {question && !showSetup && (
         <div className="practice-room">
+          <div className="practice-room__nav">
+            <button className="practice-secondary" type="button" onClick={returnToSetup}>
+              <ArrowLeft size={17} aria-hidden="true" /> Trở về
+            </button>
+            <span className="practice-step">Câu {question.position + 1} / {exam.questions.length}</span>
+          </div>
           <aside className="practice-question" aria-labelledby="practice-question-title">
-            <p className="practice-step">
-              Câu {question.position + 1} / {exam.questions.length}
-            </p>
             <div
               className="practice-segments"
               role="progressbar"
@@ -1085,12 +1098,6 @@ export default function AiPracticePage() {
             </details>
           </aside>
           <section className="practice-stage" aria-label="Khu vực quay và chấm clip">
-            <div className="practice-stage__back">
-              <button className="practice-secondary" type="button" onClick={returnToSetup}>
-                <ArrowLeft size={17} aria-hidden="true" /> Trở về tạo đề
-              </button>
-              <span>Đề đang làm được lưu để bạn tiếp tục sau.</span>
-            </div>
             {phase !== "recorded" && !review && (
               <CameraViewport
                 videoRef={cameraVideo}
@@ -1114,12 +1121,15 @@ export default function AiPracticePage() {
                 captureAction={
                   cameraControl && (
                     <button
-                      className="practice-primary"
+                      className={`practice-primary practice-record-control ${phase === "recording" ? "is-recording" : ""}`}
+                      style={{"--record-progress": `${Math.min(100, recordingSeconds / 15 * 100)}%`}}
                       type="button"
                       disabled={disabled || busy}
                       onClick={onAction}
                     >
-                      {action}
+                      {phase === "preview" && <span className="practice-record-dot" aria-hidden="true" />}
+                      {phase === "recording" && <span className="practice-record-stop" aria-hidden="true" />}
+                      <span>{phase === "recording" ? `Dừng quay (00:${String(Math.floor(recordingSeconds)).padStart(2,"0")} / 00:15)` : action}</span>
                     </button>
                   )
                 }
@@ -1146,7 +1156,7 @@ export default function AiPracticePage() {
             )}
             {stream && phase === "preview" && (
               <p className="practice-camera-note">
-                1× là toàn bộ góc nhìn của camera này. Muốn thấy rộng hơn, hãy chọn camera góc rộng nếu có hoặc lùi camera ra.
+                {zoomAvailable ? "Chụm/tách hai ngón để zoom. " : ""}Lùi xa khoảng 1m để lấy trọn hai tay.
               </p>
             )}
 
