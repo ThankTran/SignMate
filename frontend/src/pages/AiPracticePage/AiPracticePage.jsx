@@ -1,3 +1,4 @@
+import { resumableAiPracticeExam } from "../../utils/aiPracticeResume";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import {
@@ -237,7 +238,8 @@ export default function AiPracticePage() {
       setLoadFailed(false);
       setError("");
       try {
-        const current = await api("/api/v1/ai-practice", { signal });
+        const latest = await api("/api/v1/ai-practice", { signal });
+        const current = resumableAiPracticeExam(latest);
         if (signal?.aborted) return;
         const saved = practiceResume?.uid === uid ? practiceResume : null;
         const activeQuestion = current?.questions[current.currentQuestion];
@@ -1015,10 +1017,13 @@ export default function AiPracticePage() {
       )}
       {question && !showSetup && (
         <div className="practice-room">
+          <div className="practice-room__nav">
+            <button className="practice-secondary" type="button" onClick={returnToSetup}>
+              <ArrowLeft size={17} aria-hidden="true" /> Trở về
+            </button>
+            <span className="practice-step">Câu {question.position + 1} / {exam.questions.length}</span>
+          </div>
           <aside className="practice-question" aria-labelledby="practice-question-title">
-            <p className="practice-step">
-              Câu {question.position + 1} / {exam.questions.length}
-            </p>
             <div
               className="practice-segments"
               role="progressbar"
@@ -1085,12 +1090,6 @@ export default function AiPracticePage() {
             </details>
           </aside>
           <section className="practice-stage" aria-label="Khu vực quay và chấm clip">
-            <div className="practice-stage__back">
-              <button className="practice-secondary" type="button" onClick={returnToSetup}>
-                <ArrowLeft size={17} aria-hidden="true" /> Trở về tạo đề
-              </button>
-              <span>Đề đang làm được lưu để bạn tiếp tục sau.</span>
-            </div>
             {phase !== "recorded" && !review && (
               <CameraViewport
                 videoRef={cameraVideo}
@@ -1146,7 +1145,7 @@ export default function AiPracticePage() {
             )}
             {stream && phase === "preview" && (
               <p className="practice-camera-note">
-                1× là toàn bộ góc nhìn của camera này. Muốn thấy rộng hơn, hãy chọn camera góc rộng nếu có hoặc lùi camera ra.
+                {zoomAvailable ? "Chụm/tách hai ngón để zoom. " : ""}Lùi xa khoảng 1m để lấy trọn hai tay.
               </p>
             )}
 

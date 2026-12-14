@@ -40,6 +40,7 @@ export default function MainLayout() {
       )}
       <Modal
         open={drawerOpen}
+        swipeToClose
         onClose={() => setDrawer(null)}
         labelledBy="mobile-nav-title"
         className="mobile-nav-drawer"

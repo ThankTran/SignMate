@@ -141,14 +141,14 @@ class AiPracticeExamTest {
             json.readTree("{\"status\":\"correct\",\"form\":{\"score\":85}}")
         );
         submit(id, question, UUID.randomUUID()).andExpect(status().isOk())
-            .andExpect(jsonPath("$.store.wallet.free").value(2));
+            .andExpect(jsonPath("$.store.wallet.free").value(5));
         String next = PATH + "/" + id + "/advance";
         mvc.perform(post(next).with(jwt().jwt(j -> j.subject(OWNER))).contentType("application/json")
             .content(json.writeValueAsBytes(Map.of("questionId", question)))).andExpect(status().isConflict());
 
         UUID receipt = UUID.randomUUID();
-        submit(id, question, receipt).andExpect(status().isOk()).andExpect(jsonPath("$.store.wallet.free").value(1));
-        submit(id, question, receipt).andExpect(status().isOk()).andExpect(jsonPath("$.store.wallet.free").value(1));
+        submit(id, question, receipt).andExpect(status().isOk()).andExpect(jsonPath("$.store.wallet.free").value(4));
+        submit(id, question, receipt).andExpect(status().isOk()).andExpect(jsonPath("$.store.wallet.free").value(4));
         verify(grader, times(2)).evaluate(eq(label), any());
         var stats = send(get(PATH), null).path("stats");
         org.assertj.core.api.Assertions.assertThat(stats.path("averageScore").asDouble()).isEqualTo(85);
@@ -196,6 +196,23 @@ class AiPracticeExamTest {
             Map.of("questionId", singleRetry.path("questions").get(0).path("id").asText(), "skip", true));
         org.assertj.core.api.Assertions.assertThat(finished.path("currentQuestion").asInt()).isEqualTo(1);
 
+    }
+
+    @Test
+    void grantsFiveFreeGradedAttemptsAndRejectsTheSixth() throws Exception {
+        when(grader.labels()).thenReturn(List.of("Đi", "Học sinh", "Xin lỗi"));
+        var exam = send(post(PATH), Map.of("goal", "review"));
+        String id = exam.path("id").asText();
+        String question = exam.path("questions").get(0).path("id").asText();
+        when(grader.evaluate(anyString(), any())).thenReturn(
+            json.readTree("{\"status\":\"correct\",\"form\":{\"score\":85}}"));
+        org.assertj.core.api.Assertions.assertThat(send(get("/api/v1/store"), null).path("wallet").path("free").asInt()).isEqualTo(5);
+        for (int used = 1; used <= 5; used++) {
+            submit(id, question, UUID.randomUUID()).andExpect(status().isOk())
+                .andExpect(jsonPath("$.store.wallet.free").value(5 - used));
+        }
+        submit(id, question, UUID.randomUUID()).andExpect(status().isConflict());
+        verify(grader, times(5)).evaluate(anyString(), any());
     }
 
     private JsonNode send(MockHttpServletRequestBuilder request, Object body) throws Exception {

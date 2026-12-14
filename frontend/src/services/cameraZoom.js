@@ -1,6 +1,22 @@
 export const MIN_CAMERA_ZOOM = 1;
 export const MAX_CAMERA_ZOOM = 2;
 
+export function pinchCameraZoom(startZoom, startDistance, distance) {
+  if (
+    !Number.isFinite(startDistance) ||
+    startDistance <= 0 ||
+    !Number.isFinite(distance) ||
+    distance <= 0
+  )
+    return startZoom;
+  return (
+    Math.round(
+      Math.min(MAX_CAMERA_ZOOM, Math.max(MIN_CAMERA_ZOOM, (startZoom * distance) / startDistance)) *
+        100,
+    ) / 100
+  );
+}
+
 export function cameraZoomCrop(width, height, zoom) {
   const factor = Math.min(MAX_CAMERA_ZOOM, Math.max(MIN_CAMERA_ZOOM, Number(zoom) || 1));
   const cropWidth = width / factor;

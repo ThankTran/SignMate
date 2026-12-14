@@ -674,3 +674,188 @@
     display: none;
   }
 }
+
+/* Keep controls in dedicated rows so they never cover the face or hands. */
+.cam-capture-panel {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+.cam-capture-panel .cam-viewport {
+  display: flex;
+  flex-direction: column;
+  aspect-ratio: auto;
+  min-height: 0;
+}
+.cam-viewport__hud {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 12px;
+  background: #14251f;
+  color: white;
+}
+.cam-viewport__hud .cam-viewport__badges-top {
+  position: static;
+  flex: 1;
+  min-width: 0;
+  gap: 4px;
+}
+.cam-viewport__hud .cam-viewport__badge {
+  padding: 4px 8px;
+  font-size: 12px;
+  background: transparent;
+  backdrop-filter: none;
+}
+.cam-viewport__badge--active::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #34d399;
+}
+.cam-viewport__badge--active > svg {
+  display: none;
+}
+.cam-viewport__hud-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.cam-viewport__hud-button {
+  display: grid;
+  place-items: center;
+  min-width: 44px;
+  height: 44px;
+  padding: 0 8px;
+  border: 1px solid #4b6358;
+  border-radius: 999px;
+  background: #243b30;
+  color: white;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.cam-viewport__hud-button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+.cam-viewport__hud-button:focus-visible {
+  outline: 2px solid #34d399;
+  outline-offset: 2px;
+}
+.cam-viewport__hud .cam-viewport__zoom {
+  position: static;
+  flex: 1 0 100%;
+  justify-content: center;
+  background: #243b30;
+  border-radius: 10px;
+  padding: 4px;
+}
+.cam-viewport__hud .cam-viewport__zoom button {
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+}
+.cam-viewport__hud .cam-viewport__zoom input {
+  flex: 1;
+  min-width: 0;
+  max-width: 240px;
+  height: 44px;
+}
+.cam-capture-panel .cam-viewport__video {
+  position: relative;
+  inset: auto;
+  height: auto;
+  aspect-ratio: 4 / 3;
+  flex-shrink: 0;
+}
+.cam-capture-panel .cam-viewport__video-bg {
+  display: none;
+}
+.cam-capture-panel .cam-viewport__framing {
+  position: static;
+  padding: 9px 12px;
+  border-radius: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  line-height: 1.4;
+  backdrop-filter: none;
+  background: #3b2d17;
+}
+.cam-viewport__status-dot {
+  width: 7px;
+  height: 7px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: #fbbf24;
+}
+.cam-viewport--ready .cam-viewport__status-dot {
+  background: #34d399;
+}
+.cam-capture-panel .cam-viewport--ready {
+  outline: 2px solid #34d399;
+  outline-offset: -2px;
+}
+.cam-viewport--ready .cam-viewport__corners {
+  border: 1px dashed #34d399;
+  border-radius: 12px;
+  filter: drop-shadow(0 0 3px #34d39955);
+}
+.cam-viewport--ready .cam-viewport__outline {
+  color: #34d399;
+}
+.cam-capture-panel .cam-viewport__sign-info {
+  display: none;
+}
+.cam-capture-panel__actions {
+  display: flex;
+  width: 100%;
+}
+.cam-capture-panel__actions .practice-primary {
+  width: 100%;
+  min-height: 52px;
+  border-radius: 999px;
+  justify-content: center;
+}
+@media (max-width: 768px) {
+  .cam-capture-panel .cam-viewport__video {
+    aspect-ratio: 1;
+  }
+  .cam-capture-panel .cam-viewport__hud {
+    padding: 6px 8px;
+  }
+  .cam-capture-panel .cam-viewport__guide {
+    inset: 8% 8%;
+  }
+  .cam-capture-panel .cam-viewport__outline {
+    width: 68%;
+    height: auto;
+    aspect-ratio: 1;
+    opacity: 0.45;
+  }
+  .cam-capture-panel .cam-viewport__corners {
+    inset: 6%;
+  }
+  .cam-capture-panel .cam-viewport__framing {
+    font-size: 12px;
+  }
+  .cam-capture-panel__actions {
+    padding-bottom: 24px;
+  }
+}
+
+.cam-capture-panel .cam-viewport--ready .cam-viewport__framing {
+  background: #103b2b;
+  color: #e6fff0;
+}
+
+/* Match the source camera ratio: preview and recording retain the entire frame. */
+.cam-capture-panel .cam-viewport__video { touch-action: pan-y; }
+.cam-capture-panel .cam-viewport__video:focus-visible { outline: 2px solid #34d399; outline-offset: -3px; }
+.cam-viewport__pinch-level { position: absolute; right: 10px; top: 10px; z-index: 15; padding: 5px 9px; border-radius: 999px; background: #14251fe6; color: white; font-size: 13px; pointer-events: none; }

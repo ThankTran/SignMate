@@ -1,38 +1,72 @@
 import { useRef, useState } from "react";
-import { RotateCcw } from "lucide-react";
+import { X } from "lucide-react";
+import Modal from "../../components/ui/Modal";
 
 export default function PracticeVideo({ url, label }) {
   const video = useRef(null);
-  const [failed, setFailed] = useState(false);
-
-  async function replay() {
-    const element = video.current;
-    if (!element) return;
-    setFailed(false);
-    if (element.error) element.load();
-    try {
-      element.currentTime = 0;
-      await element.play();
-    } catch (error) {
-      if (error.name !== "AbortError") setFailed(true);
-    }
+  const [failedUrl, setFailedUrl] = useState(null);
+  const [expanded, setExpanded] = useState(false);
+  const failed = failedUrl === url;
+  function close() {
+    setExpanded(false);
+    video.current?.play().catch(() => {});
   }
-
-  function pauseOtherVideos(event) {
-    const playing = event.currentTarget;
-    playing.closest("[data-practice-media]")?.querySelectorAll("video").forEach((element) => {
-      if (element !== playing) element.pause();
-    });
-  }
-
   return (
     <div className="practice-video">
-      <video ref={video} src={url} preload="metadata" controls controlsList="nodownload"
-        playsInline muted aria-label={label} onPlay={pauseOtherVideos} onError={() => setFailed(true)} />
-      {failed && <p className="practice-error" role="status">Không phát được video. Hãy thử tải lại.</p>}
-      <button className="practice-replay" onClick={replay} aria-label={`${failed ? "Tải lại" : "Phát lại"} ${label.toLowerCase()}`}>
-        <RotateCcw size={15} aria-hidden="true" /> {failed ? "Tải lại" : "Phát lại"}
+      <button
+        type="button"
+        className="practice-video__preview"
+        aria-label={`Phóng to ${label.toLowerCase()}`}
+        onClick={() => {
+          video.current?.pause();
+          setExpanded(true);
+        }}
+      >
+        <video
+          key={url}
+          ref={video}
+          src={url}
+          autoPlay
+          loop
+          playsInline
+          muted
+          preload="metadata"
+          aria-label={label}
+          onError={() => setFailedUrl(url)}
+        />
       </button>
+      {failed && (
+        <div className="practice-video__error" role="status">
+          <p>Không tải được video.</p>
+          <button
+            type="button"
+            className="practice-button"
+            onClick={() => {
+              setFailedUrl(null);
+              video.current?.load();
+              video.current?.play().catch(() => {});
+            }}
+          >
+            Tải lại video
+          </button>
+        </div>
+      )}
+      {expanded && (
+        <Modal className="practice-video-modal" onClose={close} labelledBy="practice-video-title">
+          <header>
+            <h2 id="practice-video-title">{label}</h2>
+            <button
+              type="button"
+              className="practice-button practice-icon-button"
+              aria-label="Đóng video phóng to"
+              onClick={close}
+            >
+              <X size={20} />
+            </button>
+          </header>
+          <video src={url} controls autoPlay loop playsInline muted aria-label={label} />
+        </Modal>
+      )}
     </div>
   );
 }
