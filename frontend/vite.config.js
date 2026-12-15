@@ -7,6 +7,7 @@ export default defineConfig(({ mode }) => {
   const usesAiGateway = (process.env.VITE_AI_GATEWAY ?? env.VITE_AI_GATEWAY) === "true";
   const dockerTarget =
     mode === "docker" ? `http://127.0.0.1:${process.env.SIGNMATE_WEB_PORT || 3080}` : undefined;
+  const vslTarget = dockerTarget || env.VITE_VSL_PROXY_TARGET || "http://127.0.0.1:8003";
   return {
     plugins: [react(), tailwindcss()],
     server: {
@@ -22,9 +23,15 @@ export default defineConfig(({ mode }) => {
               },
             },
             "/vsl": {
-              target: dockerTarget || "http://127.0.0.1:8003",
+              target: vslTarget,
               changeOrigin: true,
-              rewrite: dockerTarget ? undefined : (path) => path.replace(/^\/vsl/, ""),
+              configure: (proxy) => {
+                proxy.on("proxyReq", (proxyReq) => proxyReq.removeHeader("origin"));
+              },
+              rewrite:
+                dockerTarget || env.VITE_VSL_PROXY_TARGET
+                  ? undefined
+                  : (path) => path.replace(/^\/vsl/, ""),
             },
             "/handsign": {
               target: dockerTarget || "http://127.0.0.1:8002",

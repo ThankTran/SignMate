@@ -78,15 +78,6 @@
   color: var(--color-teal-700, #0f6e56);
 }
 
-.trans-tab__desc {
-  font-size: 0.75rem;
-  color: var(--color-neutral-500, #888780);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  margin-top: 2px;
-}
-
 @media (max-width: 840px) {
   .trans-tabs {
     grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -113,7 +104,4 @@
     line-height: 1.25;
   }
 
-  .trans-tab__desc {
-    display: none;
-  }
 }
