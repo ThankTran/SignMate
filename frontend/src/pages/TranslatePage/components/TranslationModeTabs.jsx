@@ -52,7 +52,6 @@ export default function TranslationModeTabs({ activeMode, onSelectMode }) {
             </span>
             <div className="trans-tab__text">
               <span className="trans-tab__title">{mode.title}</span>
-              <span className="trans-tab__desc">{mode.description}</span>
             </div>
           </button>
         );
