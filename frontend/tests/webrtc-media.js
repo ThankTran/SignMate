@@ -46,7 +46,7 @@ document.getElementById("start").onclick = async () => {
     for (let index = 0; index < 2; index++) {
       const peer = createCallPeer({
         role: index === 0 ? "caller" : "callee",
-        rtcConfig: { iceServers: [] },
+        rtcConfig: window.__RTC_CONFIG__ || { iceServers: [] },
         Peer: class extends RTCPeerConnection {
           constructor(config) {
             super(config);
@@ -99,6 +99,14 @@ document.getElementById("start").onclick = async () => {
           stats.some((s) => s.type === "inbound-rtp" && s.kind === kind && s.bytesReceived > 0),
         );
       }
+      if (window.__RTC_CONFIG__?.iceTransportPolicy === "relay") {
+        const transport = stats.find((s) => s.type === "transport" && s.selectedCandidatePairId);
+        const pair = stats.find((s) => s.id === transport?.selectedCandidatePairId);
+        check(
+          `Peer ${index + 1} uses TURN relay`,
+          stats.some((s) => s.id === pair?.localCandidateId && s.candidateType === "relay"),
+        );
+      }
     }
     check("Reaction sent", connections[0].react("👋"));
     await new Promise((r) => setTimeout(r, 150));
@@ -111,6 +119,19 @@ document.getElementById("start").onclick = async () => {
       states.every((state) => state === "connected"),
     );
     check("No signaling errors", errors.length === 0);
+    const oldUfrag = peers[0].localDescription.sdp.match(/a=ice-ufrag:(.+)/)[1];
+    peers[0].restartIce();
+    await connections[0].start();
+    await new Promise((r) => setTimeout(r, 2000));
+    check(
+      "ICE restart generates new credentials",
+      !peers[0].localDescription.sdp.includes(`a=ice-ufrag:${oldUfrag}`),
+    );
+    check(
+      "Both peers remain connected after ICE restart",
+      states.every((state) => state === "connected"),
+    );
+    check("No restart signaling errors", errors.length === 0);
     log("DONE");
   } catch (error) {
     log("ERROR " + error.message + " " + errors.join(","));

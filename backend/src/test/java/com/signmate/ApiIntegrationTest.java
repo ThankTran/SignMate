@@ -40,6 +40,16 @@ class ApiIntegrationTest {
     @Autowired
     jakarta.persistence.EntityManagerFactory emf;
 
+    @Test
+    void callIceConfigurationRequiresLoginAndIsNeverCached() throws Exception {
+        mvc.perform(get("/api/calls/ice-config")).andExpect(status().isUnauthorized());
+        mvc.perform(get("/api/calls/ice-config").with(as("ice-config-user")))
+            .andExpect(status().isOk())
+            .andExpect(header().string("Cache-Control", "no-store"))
+            .andExpect(jsonPath("$.iceServers[0].urls").value("stun:stun.l.google.com:19302"))
+            .andExpect(jsonPath("$.iceTransportPolicy").value("all"));
+    }
+
     @BeforeEach
     void publishTestCatalog() {
         // Functional tests supply a published fixture; production media gating is tested separately.

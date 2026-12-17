@@ -132,6 +132,8 @@ Hai dòng kết quả cần cùng là `signmate-shared_signmate-db`. Trên máy 
 
 ## Triển khai Vercel
 
+Gọi video giữa hai mạng cần TURN và website HTTPS. Xem [cấu hình TURN cho Docker và kiểm tra video call](backend/docs/VIDEO_CALL.md).
+
 1. Tạo một PostgreSQL trống dành riêng cho SignMate. Nếu dùng chung bản Preview với nhóm, tạo một database Preview riêng. Flyway tạo cấu trúc và nạp dữ liệu học có sẵn khi backend khởi động.
 2. Import repo GitHub vào **một** project Vercel. Đặt Root Directory ở gốc repo để Vercel đọc [vercel.json](vercel.json).
 3. Thêm các biến sau trong **Settings → Environment Variables**, rồi tạo Preview Deployment.

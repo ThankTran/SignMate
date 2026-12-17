@@ -1,0 +1,21 @@
+# Standalone Coturn on a Linux host with a public IP. See docs/VIDEO_CALL.md.
+services:
+  turn:
+    image: coturn/coturn:4.19.2-r0
+    restart: unless-stopped
+    network_mode: host
+    command:
+      - -n
+      - --log-file=stdout
+      - --fingerprint
+      - --use-auth-secret
+      - --static-auth-secret=${TURN_SHARED_SECRET:?Set TURN_SHARED_SECRET}
+      - --realm=${TURN_REALM:?Set TURN_REALM to the TURN hostname}
+      - --external-ip=${TURN_EXTERNAL_IP:?Set TURN_EXTERNAL_IP to the public IP}
+      - --listening-port=3478
+      - --min-port=49160
+      - --max-port=49200
+      - --no-tls
+      - --no-multicast-peers
+      - --user-quota=12
+      - --total-quota=1200

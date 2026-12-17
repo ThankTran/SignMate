@@ -1,4 +1,4 @@
-// The API stores signaling messages; media travels directly between peers.
+// The API stores signaling; media travels directly or through the configured TURN relay.
 export function createCallPeer({
   role,
   rtcConfig,
@@ -27,6 +27,9 @@ export function createCallPeer({
     remoteReady = false;
   let pendingIce = [],
     queue = Promise.resolve(),
+    outgoing = Promise.resolve(),
+    lastAnswer = null,
+    restarting = false,
     localStream = null;
   const applyTracks = () =>
     Promise.all(
@@ -44,8 +47,44 @@ export function createCallPeer({
     }
   };
 
-  const send = (type, payload) =>
-    closed ? Promise.resolve() : signal(type, JSON.stringify(payload));
+  const send = (type, payload) => {
+    const message = JSON.stringify(payload);
+    const sent = outgoing.then(async () => {
+      for (let attempt = 0; !closed; attempt++) {
+        try {
+          return await signal(type, message);
+        } catch (error) {
+          if (attempt >= 2 || (error.status >= 400 && error.status < 500 && error.status !== 429)) {
+            throw error;
+          }
+          await new Promise((resolve) => setTimeout(resolve, 300 * (attempt + 1)));
+        }
+      }
+    });
+    outgoing = sent.catch(() => {});
+    return sent;
+  };
+
+  async function offer(restart = false) {
+    if (role !== "caller" || closed) return;
+    const description = await peer.createOffer(restart ? { iceRestart: true } : undefined);
+    if (closed) return;
+    remoteReady = false;
+    await peer.setLocalDescription(description);
+    await send("offer", peer.localDescription);
+  }
+
+  function restart() {
+    if (closed || role !== "caller" || restarting || peer.signalingState !== "stable") return;
+    restarting = true;
+    const pending = queue.then(() => offer(true));
+    queue = pending.catch(report);
+    void pending
+      .finally(() => {
+        restarting = false;
+      })
+      .catch(() => {});
+  }
 
   function attachChannel(value) {
     channel = value;
@@ -111,6 +150,7 @@ export function createCallPeer({
       clearTimeout(timeout);
       timeout = null;
       armTimeout();
+      restart();
     } else if (state === "connecting") {
       onState("connecting");
     }
@@ -121,18 +161,7 @@ export function createCallPeer({
 
   return {
     async start() {
-      if (role !== "caller" || closed) {
-        return;
-      }
-
-      const offer = await peer.createOffer();
-
-      if (closed) {
-        return;
-      }
-
-      await peer.setLocalDescription(offer);
-      await send("offer", peer.localDescription);
+      await offer();
     },
     receive(message) {
       const received = queue.then(async () => {
@@ -144,7 +173,7 @@ export function createCallPeer({
 
         if (message.type === "ice") {
           if (remoteReady) {
-            await peer.addIceCandidate(data);
+            await peer.addIceCandidate(data).catch(report);
           } else {
             pendingIce.push(data);
           }
@@ -152,6 +181,16 @@ export function createCallPeer({
           (message.type === "offer" && role === "callee") ||
           (message.type === "answer" && role === "caller")
         ) {
+          // A POST may commit even when its HTTP response is lost. Replayed
+          // descriptions must not put a stable peer back into negotiation.
+          if (
+            peer.remoteDescription?.type === data.type &&
+            peer.remoteDescription?.sdp === data.sdp &&
+            (message.type === "answer" || lastAnswer?.offerSdp === data.sdp)
+          ) {
+            if (message.type === "offer") await send("answer", lastAnswer.description);
+            return;
+          }
           await peer.setRemoteDescription(data);
           if (closed) return;
           if (role === "callee") {
@@ -168,13 +207,16 @@ export function createCallPeer({
           }
           remoteReady = true;
           for (const candidate of pendingIce) {
-            await peer.addIceCandidate(candidate);
+            // Old ICE generations can arrive after a restart. One rejected
+            // candidate must not prevent sending the answer for a valid offer.
+            await peer.addIceCandidate(candidate).catch(report);
           }
 
           pendingIce = [];
 
           if (message.type === "offer") {
             await peer.setLocalDescription(await peer.createAnswer());
+            lastAnswer = { offerSdp: data.sdp, description: peer.localDescription };
             await send("answer", peer.localDescription);
           }
         }
