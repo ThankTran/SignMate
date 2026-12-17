@@ -17,6 +17,7 @@ class Peer {
   transceivers = [];
   ice = [];
   connectionState = "new";
+  signalingState = "stable";
   constructor() {
     Peer.instances.push(this);
   }
@@ -43,7 +44,8 @@ class Peer {
       close() {},
     });
   }
-  async createOffer() {
+  async createOffer(options) {
+    this.offerOptions = options;
     return { type: "offer", sdp: "offer-sdp" };
   }
   async createAnswer() {
@@ -212,6 +214,82 @@ test("connection loss ends after grace period; reconnect clears timeout", async 
     peer.onconnectionstatechange();
     await new Promise((resolve) => setTimeout(resolve, 25));
     assert.equal(ended, 1);
+  } finally {
+    connection.close();
+  }
+});
+
+test("transient signaling failure retries the offer before subsequent ICE", async () => {
+  const sent = [];
+  let attempts = 0;
+  const { connection, peer } = setup("caller", {
+    signal: async (type) => {
+      if (type === "offer" && attempts++ === 0) throw new Error("network unavailable");
+      sent.push(type);
+    },
+  });
+  try {
+    const starting = connection.start();
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    peer.onicecandidate({ candidate: { toJSON: () => ({ candidate: "ice" }) } });
+    await starting;
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    assert.deepEqual(sent, ["offer", "ice"]);
+  } finally {
+    connection.close();
+  }
+});
+
+test("replayed offer resends answer without reapplying the remote description", async () => {
+  const { connection, peer, signals } = setup("callee");
+  const message = { type: "offer", payload: JSON.stringify({ type: "offer", sdp: "same-offer" }) };
+  try {
+    await connection.receive(message);
+    peer.setRemoteDescription = async () => {
+      throw new Error("duplicate description applied");
+    };
+    await connection.receive(message);
+    assert.deepEqual(
+      signals.map((s) => s.type),
+      ["answer", "answer"],
+    );
+  } finally {
+    connection.close();
+  }
+});
+
+test("caller renegotiates ICE on connection loss and callee never creates offers", async () => {
+  const caller = setup("caller"),
+    callee = setup("callee");
+  try {
+    for (const { peer } of [caller, callee]) {
+      peer.connectionState = "disconnected";
+      peer.onconnectionstatechange();
+    }
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    assert.deepEqual(caller.peer.offerOptions, { iceRestart: true });
+    assert.equal(caller.signals[0].type, "offer");
+    assert.equal(callee.signals.length, 0);
+  } finally {
+    caller.connection.close();
+    callee.connection.close();
+  }
+});
+
+test("stale buffered ICE does not prevent answering the offer", async () => {
+  const errors = [];
+  const { connection, peer, signals } = setup("callee", { onError: (error) => errors.push(error) });
+  try {
+    await connection.receive({ type: "ice", payload: JSON.stringify({ candidate: "stale" }) });
+    peer.addIceCandidate = async () => {
+      throw new Error("ICE username fragment mismatch");
+    };
+    await connection.receive({
+      type: "offer",
+      payload: JSON.stringify({ type: "offer", sdp: "valid" }),
+    });
+    assert.equal(errors.length, 1);
+    assert.equal(signals.at(-1).type, "answer");
   } finally {
     connection.close();
   }

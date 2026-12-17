@@ -162,6 +162,7 @@ export const socialApi = {
   read: (id) => patch(`/api/notifications/${id}/read`),
 };
 export const callApi = {
+  iceConfig: () => api("/api/calls/ice-config"),
   topics: () => api("/api/calls/topics"),
   history: () => api("/api/calls"),
   invitations: () => api("/api/calls?invitations=incoming"),

@@ -14,15 +14,30 @@ public class CallController {
 
     private final CallService calls;
     private final com.signmate.service.CallEvents events;
+    private final com.signmate.service.CallIceConfig iceConfig;
 
-    public CallController(CallService calls, com.signmate.service.CallEvents events) {
+    public CallController(
+        CallService calls,
+        com.signmate.service.CallEvents events,
+        com.signmate.service.CallIceConfig iceConfig
+    ) {
         this.calls = calls;
         this.events = events;
+        this.iceConfig = iceConfig;
     }
 
     @GetMapping("/calls/topics")
     public List<String> topics() {
         return CallService.TOPICS;
+    }
+
+    @GetMapping("/calls/ice-config")
+    public org.springframework.http.ResponseEntity<Map<String, Object>> iceConfig(
+        org.springframework.security.core.Authentication authentication
+    ) {
+        return org.springframework.http.ResponseEntity.ok()
+            .cacheControl(org.springframework.http.CacheControl.noStore())
+            .body(iceConfig.configuration(authentication.getName()));
     }
 
     @GetMapping("/calls")
