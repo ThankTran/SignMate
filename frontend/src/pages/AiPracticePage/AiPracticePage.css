@@ -507,7 +507,7 @@
 }
 
 .practice-feedback {
-  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr);
 }
 .practice-feedback__diagnosis {
   display: grid;
@@ -806,7 +806,7 @@
 }
 
 .practice-feedback--retake {
-  grid-template-columns: minmax(0, 1.35fr) minmax(13rem, 1fr);
+  grid-template-columns: minmax(0, 1fr);
   gap: clamp(0.85rem, 2vw, 1.25rem);
   padding: clamp(0.8rem, 2vw, 1.25rem);
   border-color: #e5e7eb;
@@ -1117,11 +1117,6 @@
   background: #fff0c3;
   font-weight: 650;
 }
-@container (min-width: 620px) {
-  .practice-stage .practice-feedback--passed {
-    grid-template-columns: minmax(0, 1fr) minmax(15rem, 0.8fr);
-  }
-}
 .practice-feedback--passed progress {
   display: block;
   border: 0;
@@ -1316,7 +1311,7 @@
   border: 1px solid #e2e8f0;
   border-radius: 0.875rem;
   background: #f8fafc;
-  padding: 0.8rem 0.9rem;
+  padding: 0.45rem 0.9rem;
   box-shadow: 0 2px 6px rgba(16, 42, 34, 0.03);
   transition: border-color 160ms ease;
 }
@@ -1325,6 +1320,7 @@
   background: #f0fdf4;
 }
 .practice-summary__state {
+  white-space: nowrap;
   display: inline-flex;
   align-items: center;
   gap: 0.25rem;
@@ -1385,15 +1381,17 @@
 }
 
 .practice-summary__media {
-  display: grid;
-  grid-template-columns: 6.8rem 6rem 10.5rem;
+  display: flex;
+  flex-wrap: wrap;
+  min-width: 0;
   align-items: center;
-  justify-content: end;
-  gap: 0.5rem;
+  justify-content: flex-end;
+  gap: 0.4rem 0.85rem;
+}
+.practice-summary__media summary {
+  white-space: nowrap;
 }
 .practice-summary__row-reward {
-  grid-column: 1;
-  justify-self: end;
   display: inline-flex;
   align-items: center;
   gap: 0.25rem;
@@ -1405,21 +1403,9 @@
   font-weight: 700;
   white-space: nowrap;
 }
-.practice-summary__sample {
-  grid-column: 2;
-}
-.practice-summary__followup {
-  grid-column: 3;
-}
-.practice-summary__extra-replay {
-  grid-column: 2 / -1;
-}
 .practice-summary__media details[open] {
-  grid-column: 1 / -1;
-  grid-row: 2;
-}
-.practice-summary__media details[open] ~ details[open] {
-  grid-row: 3;
+  flex-basis: 100%;
+  min-width: 0;
 }
 .practice-summary__star,
 .practice-summary__ribbon {
@@ -1455,25 +1441,8 @@
 }
 @media (max-width: 560px) {
   .practice-summary__media {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
-    justify-content: start;
-  }
-  .practice-summary__row-reward {
-    grid-column: 1 / -1;
-    justify-self: start;
-  }
-  .practice-summary__sample {
-    grid-column: 1;
-  }
-  .practice-summary__followup {
-    grid-column: 2;
-  }
-  .practice-summary__extra-replay {
-    grid-column: 1 / -1;
-  }
-  .practice-summary__media details[open],
-  .practice-summary__media details[open] ~ details[open] {
-    grid-row: auto;
+    width: 100%;
+    justify-content: flex-start;
   }
   .practice-summary__star.is-left {
     left: 9%;
