@@ -25,6 +25,9 @@
 }
 
 .recent-call-card__avatar-wrap {
+  display: flex;
+  align-items: center;
+  justify-content: center;
   position: relative;
   margin-bottom: var(--space-2);
   padding: 0;
@@ -33,7 +36,7 @@
 }
 
 .recent-call-card__avatar {
-  display: block;
+  display: inline-flex;
   width: 52px;
   height: 52px;
 

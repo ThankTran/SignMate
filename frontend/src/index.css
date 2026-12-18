@@ -617,9 +617,7 @@ textarea {
   .lb-tabs [aria-pressed="true"],
   .db-board__tabs [aria-pressed="true"]
 ) {
-  text-decoration: underline;
-  text-underline-offset: 5px;
-  text-decoration-thickness: 2px;
+  text-decoration: none;
 }
 @media (max-width: 768px) {
   html,
