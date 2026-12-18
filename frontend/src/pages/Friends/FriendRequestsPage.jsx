@@ -34,7 +34,10 @@ function Content({
           onClick={() => setActiveTab("incoming")}
         >
           <UserCheck size={16} strokeWidth={2} />
-          <span>Lời mời đã nhận</span>
+          <span className="friend-requests-tab-btn__label">
+            <span className="friend-requests-tab-btn__full-label">Lời mời đã nhận</span>
+            <span className="friend-requests-tab-btn__compact-label">Đã nhận</span>
+          </span>
           {incomingRequests.length > 0 && (
             <span className="friend-requests-tab-btn__badge friend-requests-tab-btn__badge--alert">
               {incomingRequests.length}
@@ -54,7 +57,10 @@ function Content({
           onClick={() => setActiveTab("outgoing")}
         >
           <Send size={15} strokeWidth={2} />
-          <span>Lời mời đã gửi</span>
+          <span className="friend-requests-tab-btn__label">
+            <span className="friend-requests-tab-btn__full-label">Lời mời đã gửi</span>
+            <span className="friend-requests-tab-btn__compact-label">Đã gửi</span>
+          </span>
           {outgoingRequests.length > 0 && (
             <span className="friend-requests-tab-btn__badge">{outgoingRequests.length}</span>
           )}

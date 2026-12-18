@@ -565,7 +565,22 @@
   font-size: 0.88rem;
   font-weight: 600;
   cursor: pointer;
+  text-decoration: none;
   transition: background-color 0.18s ease, color 0.18s ease, box-shadow 0.18s ease;
+}
+
+.friend-requests-tab-btn__compact-label {
+  display: none;
+}
+
+.friend-requests-tabs-bar .friend-requests-tab-btn[aria-selected] {
+  text-decoration: none;
+}
+
+.friend-requests-tab-btn--active .friend-requests-tab-btn__label {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  text-decoration-thickness: 2px;
 }
 
 .friend-requests-tab-btn:hover {
@@ -626,6 +641,8 @@
 }
 
 .friend-requests-panel__count {
+  flex-shrink: 0;
+  white-space: nowrap;
   font-size: 0.82rem;
   font-weight: 600;
   color: #047857;
@@ -708,6 +725,7 @@
 
 .friend-request-item-card__meta {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 0.45rem;
   margin-top: 0.25rem;
@@ -1104,7 +1122,19 @@
    ========================================================================== */
 @media (max-width: 768px) {
   .friends-page {
-    padding: 1.25rem 1rem 3rem;
+    padding: 1.25rem 1rem calc(5rem + env(safe-area-inset-bottom, 0px));
+    min-width: 0;
+  }
+  .friends-page .friends-page__header {
+    flex-direction: column;
+    gap: 0.35rem;
+  }
+  .friends-page .friends-page__subtitle {
+    margin: 0;
+    text-align: left;
+  }
+  .friends-page :is(.friends-directory-nav, .friend-requests-tabs-bar) svg {
+    flex-shrink: 0;
   }
   .friends-controls-panel {
     padding: 1rem;
@@ -1121,22 +1151,118 @@
     grid-template-columns: 1fr;
   }
   .friend-request-item-card {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 1rem;
+    display: grid;
+    grid-template-columns: 48px minmax(0, 1fr);
+    align-items: start;
+    gap: 0.85rem;
     padding: 1rem;
   }
-  .friend-request-item-card__actions {
+  .friend-request-item-card__avatar {
+    width: 48px;
+    height: 48px;
+  }
+  .friend-request-item-card__content {
     width: 100%;
-    justify-content: flex-end;
+    overflow-wrap: anywhere;
+  }
+  .friend-request-item-card__header-row {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 0.25rem;
+  }
+  .friend-request-item-card__actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-column: 1 / -1;
+    width: 100%;
+    gap: 0.65rem;
+  }
+  .friend-request-item-card--outgoing .friend-request-item-card__actions {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .friend-request-item-card__actions button {
+    min-width: 0;
+    min-height: 44px;
+    justify-content: center;
+    padding-inline: 0.5rem;
+  }
+  .friend-requests-panel__header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.65rem;
+  }
+  .friend-requests-panel__header > div {
+    min-width: 0;
+  }
+  .friend-requests-panel__header h2 {
+    font-size: 1.15rem;
+    line-height: 1.4;
+  }
+  .friend-requests-panel__hint {
+    line-height: 1.6;
+  }
+  .friend-requests-tabs-bar {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    width: 100%;
+    gap: 0.35rem;
+  }
+  .friend-requests-tab-btn {
+    min-width: 0;
+    min-height: 48px;
+    justify-content: center;
+    gap: 0.4rem;
+    padding: 0.65rem 0.5rem;
+  }
+  .friend-requests-tab-btn__label {
+    min-width: 0;
+  }
+  .friend-requests-tab-btn__badge {
+    flex-shrink: 0;
   }
   .friends-directory-nav {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     width: 100%;
-    justify-content: flex-start;
-    overflow-x: auto;
-    flex-wrap: nowrap;
+    gap: 0.25rem;
+    margin-bottom: 1.25rem;
   }
   .friends-directory-nav a {
+    position: relative;
+    min-width: 0;
+    min-height: 88px;
+    flex-direction: column;
+    justify-content: flex-start;
+    gap: 0.45rem;
+    padding: 0.65rem 0.3rem;
+    font-size: 0.8rem;
+    line-height: 1.4;
+    text-align: center;
+    white-space: normal;
+  }
+  .friends-directory-nav a > span:not(.friends-directory-nav__count) {
+    min-width: 0;
+    max-width: 100%;
+    overflow-wrap: anywhere;
+  }
+  .friends-directory-nav__count {
+    position: absolute;
+    top: 0.4rem;
+    right: 0.3rem;
+    flex-shrink: 0;
+    animation: none;
+    box-shadow: none;
+  }
+}
+
+@media (max-width: 480px) {
+  .friend-requests-tab-btn__full-label {
+    display: none;
+  }
+  .friend-requests-tab-btn__compact-label {
+    display: inline;
+  }
+  .friend-requests-tab-btn__label {
     white-space: nowrap;
   }
 }
