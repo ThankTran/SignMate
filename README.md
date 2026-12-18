@@ -130,6 +130,26 @@ Hai dòng kết quả cần cùng là `signmate-shared_signmate-db`. Trên máy 
 
 Để Ollama tạo tình huống cho đề luyện AI, đặt thêm `OLLAMA_API_KEY` trong `backend/.env` khi chạy Compose hoặc trong **Vercel → Environment Variables**. Khi thiếu khóa hoặc dịch vụ trả đề không hợp lệ, backend tạo đề từ danh mục ký hiệu được HandSign hỗ trợ.
 
+## Cập nhật demo EC2
+
+Sau khi commit/push nhánh, tạo PR và merge vào `main`, chạy trong Session Manager:
+
+```bash
+sudo -iu ubuntu
+cd ~/SignMate
+git switch main
+git pull --ff-only origin main
+bash backend/deploy-ec2.sh
+```
+
+Lệnh dành cho EC2 đã có `backend/dc` và `backend/compose.ec2.yaml`. Script tải những video bài học còn thiếu từ nguồn QIPEDC vào `fast-api-trans-vsl/data/kaggle_dataset/videos`, kiểm tra đủ dữ liệu rồi mới build frontend và tạo lại frontend/VSL. Các video có sẵn được giữ lại; dữ liệu bài học được lấy từ `theoryVocabularyMap.json`, không cần tải toàn bộ kho video. Nếu tải thất bại, script dừng trước khi cập nhật container và có thể chạy lại.
+
+Chỉ pull code hoặc build image không tải bộ video ngoài Git. Thiếu các file này khiến phần lý thuyết báo “Thư viện video chưa sẵn sàng” (HTTP 503). Kiểm tra riêng mà không tải:
+
+```bash
+python3 fast-api-trans-vsl/scripts/download_kaggle_dataset.py --lessons --check
+```
+
 ## Triển khai Vercel
 
 Gọi video giữa hai mạng cần TURN và website HTTPS. Xem [cấu hình TURN cho Docker và kiểm tra video call](backend/docs/VIDEO_CALL.md).
