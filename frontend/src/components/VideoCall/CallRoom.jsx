@@ -5,12 +5,8 @@ import {
   Hand,
   Sparkles,
   VideoOff,
-  MicOff,
-  Mic,
   Flag,
   Ban,
-  Columns2,
-  Minimize2,
   Wifi,
   WifiOff,
   Radio,
@@ -101,7 +97,7 @@ export default function CallRoom({
     <section className={`vc-call vc-enter${splitView ? " vc-call--split" : ""}`}>
       {/* Remote Video Stage */}
       <div className="vc-call-backdrop" role="region" aria-label={`Khung hình của ${partner.name}`}>
-        <h1 className={connectionState === "connected" && !VIDEO_DEMO ? "sr-only" : "text-h1"}>
+        <h1 className="sr-only">
           {partner.name}
         </h1>
 
@@ -251,35 +247,6 @@ export default function CallRoom({
           </div>
         )}
 
-        {/* Self-view control pill: mic toggle + view toggle */}
-        <div className="vc-self-controls">
-          <button
-            type="button"
-            className={`vc-self-mic-pill ${mic ? "is-on" : "is-off"}`}
-            aria-label={mic ? "Tắt micro của bạn" : "Bật micro của bạn"}
-            title={mic ? "Micro đang bật" : "Micro đang tắt"}
-            aria-pressed={mic}
-            onClick={() => toggleMedia("audio")}
-          >
-            {mic ? <Mic size={15} /> : <MicOff size={15} />}
-            <span className="vc-self-mic-label">{mic ? "Bật" : "Tắt"}</span>
-          </button>
-
-          <button
-            type="button"
-            className="vc-self-expand"
-            aria-label={
-              splitView ? "Thu nhỏ camera (Chế độ PiP)" : "Chia đôi màn hình (Chế độ Split)"
-            }
-            title={splitView ? "Chế độ góc nhỏ (PiP)" : "Chia đôi màn hình (Split)"}
-            aria-pressed={splitView}
-            onClick={() => setSplitView((value) => !value)}
-          >
-            {splitView ? <Minimize2 size={15} /> : <Columns2 size={15} />}
-            <span className="vc-expand-label">{splitView ? "Thu nhỏ" : "Chia đôi"}</span>
-          </button>
-        </div>
-
         {/* Self-view participant badge */}
         <div className="vc-video-badge vc-badge-self">
           <span className="vc-badge-dot vc-dot-self" aria-hidden="true" />
@@ -325,6 +292,8 @@ export default function CallRoom({
         mic={mic}
         camera={camera}
         chatOpen={chatOpen}
+        splitView={splitView}
+        onToggleLayout={() => setSplitView((value) => !value)}
         onToggleMic={() => toggleMedia("audio")}
         onToggleCamera={() => toggleMedia("video")}
         unreadCount={chatOpen ? 0 : Math.max(0, messages.length - readMessages)}

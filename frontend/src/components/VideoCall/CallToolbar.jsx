@@ -1,11 +1,23 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { emojis } from "../../mockdata/videoCall/emojis";
-import { MessageCircle, Video, VideoOff, Mic, MicOff, PhoneOff, Smile } from "lucide-react";
+import {
+  MessageCircle,
+  Video,
+  VideoOff,
+  Mic,
+  MicOff,
+  PhoneOff,
+  Smile,
+  Columns2,
+  Minimize2,
+} from "lucide-react";
 
 export default function CallToolbar({
   mic,
   camera,
   chatOpen,
+  splitView = false,
+  onToggleLayout,
   onToggleMic,
   onToggleCamera,
   onToggleChat,
@@ -134,6 +146,19 @@ export default function CallToolbar({
             ))}
           </div>
         </div>
+      )}
+
+      {onToggleLayout && (
+        <button
+          type="button"
+          className={`vc-tool-btn ${splitView ? "active vc-btn-active" : ""}`}
+          aria-label={splitView ? "Thu nhỏ camera của bạn" : "Chia đôi màn hình"}
+          title={splitView ? "Thu nhỏ camera của bạn" : "Chia đôi màn hình"}
+          aria-pressed={splitView}
+          onClick={onToggleLayout}
+        >
+          {splitView ? <Minimize2 size={20} /> : <Columns2 size={20} />}
+        </button>
       )}
 
       <span className="vc-toolbar-separator" aria-hidden="true" />

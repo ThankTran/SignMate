@@ -62,10 +62,6 @@
   .vc-bottom-steps svg {
     margin-left: var(--space-1);
   }
-  .vc-chat {
-    bottom: 120px;
-    width: 295px;
-  }
 }
 @media (max-width: 768px) {
   .vc-setup-grid {
@@ -95,24 +91,6 @@
   }
   .vc-bottom-steps {
     display: none;
-  }
-  .vc-call-backdrop {
-    padding-left: 310px;
-    padding-right: var(--space-6);
-  }
-  .vc-self {
-    width: 125px;
-    height: 155px;
-  }
-  .vc-call-backdrop .vc-remote-avatar {
-    width: 115px;
-    height: 115px;
-  }
-  .vc-call-backdrop h1 {
-    font-size: var(--font-size-h1);
-  }
-  .vc-chat {
-    width: 260px;
   }
 }
 @media (max-width: 640px) {
@@ -221,89 +199,6 @@
     width: 125px;
     height: 125px;
     margin-bottom: var(--space-4);
-  }
-  .vc-call-header {
-    left: 15px;
-    right: 15px;
-    top: 16px;
-    grid-template-columns: minmax(0, 1fr);
-    max-width: calc(100% - 140px);
-    gap: var(--space-2);
-  }
-  .vc-call-header > div {
-    padding: var(--space-1) var(--space-2);
-    gap: var(--space-1);
-  }
-  .vc-call-header strong {
-    font-size: var(--font-size-caption);
-  }
-  .vc-call-logo {
-    width: 32px;
-    height: 32px;
-    flex-shrink: 0;
-  }
-  .vc-self {
-    right: 15px;
-    top: 16px;
-    width: 100px;
-    height: 130px;
-  }
-  .vc-call-backdrop {
-    padding: 120px var(--space-4) 280px;
-  }
-  .vc-call-backdrop .vc-remote-avatar {
-    width: 95px;
-    height: 95px;
-    margin-bottom: var(--space-4);
-  }
-  .vc-call-backdrop h1 {
-    font-size: var(--font-size-h1);
-  }
-  .vc-call-backdrop > p {
-    max-width: 230px;
-    font-size: var(--font-size-caption);
-  }
-  .vc-chat {
-    bottom: 122px;
-    left: 12px;
-    width: calc(100% - 65px);
-    gap: var(--space-2);
-  }
-  .vc-chat-messages {
-    height: min(180px, 28dvh);
-    padding: var(--space-5) var(--space-1) 0;
-  }
-  .vc-chat-messages p {
-    font-size: var(--font-size-caption);
-  }
-  .vc-call-toolbar {
-    gap: var(--space-2);
-    padding: var(--space-2);
-    border-radius: 22px;
-    bottom: 48px;
-    max-width: calc(100% - 20px);
-  }
-  .vc-call-toolbar button {
-    width: 36px;
-    height: 36px;
-    flex-shrink: 0;
-  }
-  .vc-call-toolbar button.vc-hangup {
-    width: 43px;
-  }
-  .vc-call-toolbar button svg {
-    width: 18px;
-  }
-  .vc-call-safety {
-    right: 12px;
-    bottom: 115px;
-  }
-  .vc-call-hint {
-    font-size: var(--font-size-caption);
-    bottom: 10px;
-  }
-  .vc-wave {
-    display: none;
   }
   .vc-review-person {
     gap: var(--space-2);
